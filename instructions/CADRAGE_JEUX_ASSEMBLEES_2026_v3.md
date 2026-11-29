@@ -97,8 +97,8 @@ Cinq symboles parmi ces neuf composent le code final.
 -   Chaque équipe possède sa propre séquence officielle.
 -   Les anciennes séquences présentes dans le HTML ne doivent pas être
     reprises.
--   Les nouvelles séquences sont stockées dans les fichiers JSON de
-    configuration des équipes.
+-   Les nouvelles séquences sont stockées dans `equipes.code_final` et
+    les paramètres complémentaires dans `equipes.parametres`.
 -   L'application demande uniquement la séquence finale ; elle ne
     demande pas la saisie des pictogrammes.
 -   L'ordre des symboles est déterminant.
@@ -500,7 +500,62 @@ périodique.
 
 ## 10. Architecture technique et stockage
 
-### 10.1 Environnement
+### 10.1 Source de vérité et environnement
+
+Le stockage applicatif utilise MariaDB 11.8 selon `sql/database.sql`.
+Le schéma est la source de vérité ; les anciens fichiers JSON actifs ne
+font plus partie de l'architecture. La base utilise `utf8mb4`, des UUID
+en `CHAR(36)` et des tables de référence sans `ENUM`, `CHECK` ni
+unicité métier implicite.
+
+### 10.2 Modèle de données fonctionnel
+
+| Table | Rôle |
+|---|---|
+| `parties` | État, cycle de vie et chronométrage de la partie. |
+| `equipes` | Quatre équipes, phrase, code de porte, code final et paramètres JSON. |
+| `groupes` | Groupes physiques rattachés à une équipe. |
+| `partie_equipes` | Tentatives, état de porte, résolution de l’année et temps de résolution. |
+| `notifications` | Messages ciblés vers tous, une équipe ou un groupe. |
+| `journal` | Historique des événements, erreurs et actions de supervision. |
+| `utilisateurs` | Comptes, rôles et hashes d’authentification. |
+| `cles_acces` | Clés d’accès par partie, équipe ou groupe. |
+
+Les tables `etats_partie`, `etats_porte`, `etats_resolution_annee`,
+`types_destinataires`, `types_evenements`, `niveaux_journal`,
+`roles_utilisateur` et `types_cibles` sont les tables de référence.
+
+### 10.3 Règles de persistance
+
+- Une partie est identifiée par `parties.id` et possède quatre équipes et
+  leurs lignes `partie_equipes`.
+- Les groupes sont des subdivisions physiques d’une équipe, pas des
+  équipes supplémentaires.
+- Le code de porte est stocké dans `equipes.code_porte` et le code final
+  dans `equipes.code_final`. Ces valeurs ne sont jamais exposées au
+  navigateur.
+- Les états de jeu sont mis à jour dans `partie_equipes` et les actions
+  importantes sont inscrites dans `journal`.
+- Les messages sont stockés dans `notifications`; `lu` et `date_lecture`
+  gèrent la fermeture par destinataire.
+- Les clés sont recherchées dans `cles_acces`, vérifiées côté serveur,
+  puis leur `derniere_utilisation` est actualisée.
+- Toute opération multi-table doit utiliser une transaction.
+
+### 10.4 Données JSON résiduelles
+
+Le type SQL `JSON` est réservé aux paramètres souples de
+`equipes.parametres` et `groupes.parametres`, ainsi qu’aux données
+contextuelles de `journal.donnees`. Il n’existe plus de fichiers
+`equipe-1.json` à `equipe-4.json`, `suivi-partie.json` ou `messages.json`.
+
+La durée du compte à rebours est stockée dans
+`parties.duree_total_compte_a_rebours_secondes`; les dates et le temps de
+pause utilisent les colonnes de `parties`.
+
+<!-- Ancienne description JSON supprimée : le schéma SQL fait foi. -->
+
+### 10.1 Environnement (ancienne version JSON — supprimée)
 
 -   Hébergement : IONOS.
 -   Langage serveur : PHP natif.
@@ -514,7 +569,7 @@ périodique.
 Aucune fonctionnalité dépendant d'une version PHP non vérifiée ne doit
 être choisie.
 
-### 10.2 Arborescence cible
+### 10.2 Arborescence cible (ancienne version JSON — supprimée)
 
 ``` text
 projet/
@@ -547,7 +602,7 @@ Le découpage interne de `src/` et des ressources CSS/JavaScript sera
 précisé dans le plan d'implémentation après inspection des fichiers
 existants.
 
-### 10.3 Fichiers JSON actifs
+### 10.3 Fichiers JSON actifs (ancienne version JSON — supprimée)
 
 Le stockage actif comprend six fichiers JSON :
 
@@ -579,7 +634,7 @@ d'implémentation.
 Les secrets d'authentification restent dans `.env`, et non dans les JSON
 publics.
 
-### 10.4 Écritures et concurrence
+### 10.4 Écritures et concurrence (ancienne version JSON — supprimée)
 
 Les écritures JSON doivent être protégées contre les accès simultanés
 : - verrouillage pendant les mises à jour ; - écriture atomique lorsque
@@ -698,9 +753,9 @@ heure dans son nom :
 
 `archives/AAAA-MM-JJ_HH-MM/`
 
-L'archive contient les six JSON actifs : - les quatre fichiers de
-configuration des équipes ; - le fichier de suivi de partie ; - le
-fichier des messages et leur historique.
+L'archive ne copie pas des fichiers JSON : elle conserve les lignes de la
+partie clôturée dans les tables SQL (`parties`, `equipes`,
+`partie_equipes`, `notifications` et `journal`).
 
 ### 12.2 Nouvelle partie
 
@@ -891,7 +946,8 @@ CSRF et l'échappement des sorties.
 -   [x] Tout arrêt du chronomètre termine la partie.
 -   [x] Temps de résolution du démarrage à la validation correcte, hors
     pauses.
--   [x] Réinitialisation avec confirmation et archivage des six JSON.
+-   [x] Réinitialisation avec confirmation et conservation de l'historique
+    SQL de la partie clôturée.
 -   [x] Nouvelle partie en attente ; aucun démarrage automatique.
 -   [x] Messages avec fermeture indépendante par destinataire.
 -   [x] Actualisation des trois pages fonctionnelles toutes les cinq

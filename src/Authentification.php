@@ -2,21 +2,14 @@
 declare(strict_types=1);
 
 /**
- * Regroupe les règles de configuration, d'authentification et de session.
+ * Regroupe les règles d'authentification, de session et de redirection.
+ *
+ * La connexion PDO est fournie par le point d'entrée HTTP après son
+ * initialisation par le bootstrap applicatif. Cette classe ne charge pas de
+ * secret d'authentification depuis le fichier `.env`.
  */
 final class Authentification
 {
-    private const VARIABLES_CONFIGURATION_REQUISES = [
-        'IDENTIFIANT_SUPERVISION',
-        'MOT_DE_PASSE_SUPERVISION',
-        'CLE_TABLEAU_DE_BORD',
-        'CLE_EQUIPE_1',
-        'CLE_EQUIPE_2',
-        'CLE_EQUIPE_3',
-        'CLE_EQUIPE_4',
-    ];
-
-    private const MESSAGE_ERREUR_CONFIGURATION = 'Impossible de charger la configuration d’authentification.';
     private const MESSAGE_ERREUR_SESSION = 'Impossible d’initialiser la session sécurisée.';
     private const MESSAGE_ERREUR_DESTINATION = 'Destination de retour invalide.';
     private const MESSAGE_ERREUR_IDENTITE = 'Identité d’authentification invalide.';
@@ -44,43 +37,6 @@ final class Authentification
         self::PAGE_PORTE . '?equipe=3',
         self::PAGE_PORTE . '?equipe=4',
     ];
-
-    /**
-     * Charge et valide les paramètres d'authentification depuis le fichier privé.
-     *
-     * @param string $cheminEnv Chemin absolu ou résolu côté serveur vers le fichier `.env`.
-     * @return array<string, string> Paramètres requis, indexés par leur nom dans `.env`.
-     * @throws RuntimeException Si le fichier est illisible, invalide ou incomplet.
-     */
-    public static function chargerConfiguration(string $cheminEnv): array
-    {
-        if (!is_file($cheminEnv) || !is_readable($cheminEnv)) {
-            throw new RuntimeException(self::MESSAGE_ERREUR_CONFIGURATION);
-        }
-
-        // Le parseur peut émettre un avertissement contenant le chemin du fichier.
-        $configuration = @parse_ini_file($cheminEnv, false, INI_SCANNER_RAW);
-
-        if (!is_array($configuration)) {
-            throw new RuntimeException(self::MESSAGE_ERREUR_CONFIGURATION);
-        }
-
-        $configurationRequise = [];
-
-        foreach (self::VARIABLES_CONFIGURATION_REQUISES as $nomVariable) {
-            if (
-                !array_key_exists($nomVariable, $configuration)
-                || !is_string($configuration[$nomVariable])
-                || $configuration[$nomVariable] === ''
-            ) {
-                throw new RuntimeException(self::MESSAGE_ERREUR_CONFIGURATION);
-            }
-
-            $configurationRequise[$nomVariable] = $configuration[$nomVariable];
-        }
-
-        return $configurationRequise;
-    }
 
     /**
      * Configure le cookie de session et démarre une session navigateur sécurisée.
@@ -235,7 +191,7 @@ final class Authentification
      *     CLE_EQUIPE_2: string,
      *     CLE_EQUIPE_3: string,
      *     CLE_EQUIPE_4: string
-     * } $configuration Configuration validée par `chargerConfiguration()`.
+     * } $configuration Paramètres d'authentification fournis par l'appelant.
      * @return array{role: 'administrateur', equipe: null}|array{role: 'equipe', equipe: int}|array{role: 'tableau_de_bord', equipe: 0}|null Identité authentifiée ou null si l'accès échoue.
      */
     public static function determinerIdentiteDepuisFormulaire(array $donnees, array $configuration): ?array
@@ -323,7 +279,7 @@ final class Authentification
      *     CLE_EQUIPE_2: string,
      *     CLE_EQUIPE_3: string,
      *     CLE_EQUIPE_4: string
-     * } $configuration Configuration validée par `chargerConfiguration()`.
+     * } $configuration Paramètres d'authentification fournis par l'appelant.
      * @return array{role: 'administrateur', equipe: null}|array{role: 'equipe', equipe: int}|array{role: 'tableau_de_bord', equipe: 0}|null Identité authentifiée ou null si l'accès échoue.
      */
     public static function determinerIdentiteDepuisCleUrl(?array $destination, mixed $cle, array $configuration): ?array

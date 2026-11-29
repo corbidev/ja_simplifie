@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050b16">
+  <title>JEUX ASSEMBLÉES 2026 — Supervision</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --fond: #050b16;
+      --panneau: rgba(9, 22, 39, .82);
+      --panneau-clair: rgba(14, 35, 57, .78);
+      --cyan: #55eaff;
+      --bleu: #388bff;
+      --violet: #a47bff;
+      --vert: #65ffc1;
+      --rouge: #ff627d;
+      --ambre: #ffc76b;
+      --texte: #e7f6ff;
+      --secondaire: #8ca9bd;
+      --ligne: rgba(85, 234, 255, .22);
+      --ombre: 0 0 28px rgba(40, 178, 255, .10);
+    }
+
+
+    /* Passerelle de commandement : grande projection holographique centrale */
+    .pont-commandement {
+      position: relative; margin: 20px 0 18px; padding: 18px 20px 12px;
+      overflow: hidden; border: 1px solid rgba(91,225,255,.42); border-radius: 18px;
+      background:
+        radial-gradient(ellipse at 50% 54%, rgba(23,115,164,.22), transparent 43%),
+        linear-gradient(135deg, rgba(5,22,42,.96), rgba(7,12,34,.94) 55%, rgba(18,12,48,.92));
+      box-shadow: 0 0 45px rgba(0,190,255,.13), inset 0 0 42px rgba(41,170,255,.07);
+    }
+    .pont-commandement::before,.pont-commandement::after {
+      content:""; position:absolute; pointer-events:none; z-index:2;
+      width:42px;height:42px;border-color:#70f2ff;border-style:solid;opacity:.8;
+    }
+    .pont-commandement::before {top:0;left:0;border-width:2px 0 0 2px}
+    .pont-commandement::after {right:0;bottom:0;border-width:0 2px 2px 0}
+    .pont-entete {display:flex;justify-content:space-between;align-items:center;gap:18px;position:relative;z-index:3}
+    .pont-surtitre {font-size:9px;letter-spacing:.28em;color:#66eaff;text-shadow:0 0 12px #36cfff}
+    .pont-entete h2 {font-size:clamp(17px,2.4vw,27px);letter-spacing:.16em;margin:7px 0 4px;color:#e4fbff;text-shadow:0 0 18px rgba(69,224,255,.35)}
+    .pont-entete p {margin:0;color:#799db8;font-size:11px;letter-spacing:.08em}
+    .pont-statut {white-space:nowrap;font-size:9px;letter-spacing:.15em;color:#a9dce7;border:1px solid rgba(79,226,255,.25);padding:9px 12px;background:rgba(16,78,103,.18)}
+    .pont-statut i,.pont-pied i {display:inline-block;width:7px;height:7px;border-radius:50%;background:#69ffc6;box-shadow:0 0 12px #69ffc6;margin-right:7px}
+    .pont-statut span {color:#6dffc3;margin-left:8px}
+    .holo-scene {height:clamp(300px,43vw,510px);min-height:300px;position:relative;overflow:hidden;margin:12px 0 4px;
+      background:radial-gradient(ellipse at center,rgba(23,129,171,.18),transparent 54%);}
+    .holo-grille {position:absolute;inset:0;opacity:.22;background-image:linear-gradient(rgba(64,202,255,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(64,202,255,.17) 1px,transparent 1px);background-size:34px 34px;mask-image:radial-gradient(ellipse,black 10%,transparent 72%)}
+    .holo-scan {position:absolute;left:0;right:0;height:2px;top:0;background:linear-gradient(90deg,transparent,#6df6ff,transparent);box-shadow:0 0 18px #4beaff;opacity:.65;animation:scanHolo 7s linear infinite}
+    @keyframes scanHolo {to{top:100%}}
+    .holo-cercle {position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);border:1px solid rgba(71,220,255,.24);border-radius:50%;aspect-ratio:1;pointer-events:none}
+    .holo-cercle-a {height:88%;width:auto;animation:rotationHolo 38s linear infinite;border-style:dashed}
+    .holo-cercle-b {height:69%;width:auto;border-color:rgba(152,117,255,.4);border-style:dotted;animation:rotationHolo 26s linear infinite reverse}
+    .holo-cercle-c {height:48%;width:auto;border-color:rgba(79,239,255,.48);box-shadow:0 0 32px rgba(46,204,255,.12),inset 0 0 32px rgba(46,204,255,.08)}
+    @keyframes rotationHolo {to{transform:translate(-50%,-50%) rotate(360deg)}}
+    .holo-axes {position:absolute;inset:8% 18%;background:linear-gradient(90deg,transparent 49.8%,rgba(89,222,255,.2) 50%,transparent 50.2%),linear-gradient(transparent 49.8%,rgba(89,222,255,.2) 50%,transparent 50.2%);pointer-events:none}
+    .holo-vaisseau {position:absolute;inset:8% 18%;display:grid;place-items:center;filter:drop-shadow(0 0 16px rgba(66,223,255,.55));animation:flottement 5s ease-in-out infinite}
+    .holo-vaisseau svg {width:min(76%,620px);height:100%;overflow:visible}
+    @keyframes flottement {50%{transform:translateY(-8px)}}
+    .holo-label {position:absolute;display:flex;flex-direction:column;gap:3px;min-width:112px;padding:9px 11px;border-left:2px solid #61eaff;background:linear-gradient(90deg,rgba(14,74,103,.52),rgba(7,20,42,.12));box-shadow:0 0 20px rgba(44,193,255,.08)}
+    .holo-label b {font-size:17px;color:#e5fcff;text-shadow:0 0 10px #3bdfff}
+    .holo-label span {font-size:9px;letter-spacing:.16em;color:#7ceeff}
+    .holo-label small {font-size:7px;letter-spacing:.12em;color:#6d91ac}
+    .holo-label-nord {top:3%;left:5%}.holo-label-est {top:3%;right:5%;border-left:0;border-right:2px solid #a58bff;text-align:right;background:linear-gradient(270deg,rgba(65,42,112,.42),transparent)}
+    .holo-label-sud {bottom:4%;left:5%}.holo-label-ouest {bottom:4%;right:5%;border-left:0;border-right:2px solid #a58bff;text-align:right;background:linear-gradient(270deg,rgba(65,42,112,.42),transparent)}
+    .holo-coord {position:absolute;font-size:8px;letter-spacing:.18em;color:rgba(127,207,231,.62)}
+    .holo-coord-a {top:48%;left:2%;writing-mode:vertical-rl}.holo-coord-b {top:48%;right:2%;writing-mode:vertical-rl}
+    .holo-core {position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle,rgba(92,245,255,.34),rgba(9,52,82,.5) 65%);border:1px solid rgba(130,246,255,.65);box-shadow:0 0 26px rgba(63,226,255,.45)}
+    .holo-core span {font-size:14px;font-weight:800;color:#eaffff}.holo-core small {font-size:5px;letter-spacing:.12em;color:#8eeeff}
+    .pont-pied {display:flex;justify-content:space-between;gap:12px;padding-top:11px;border-top:1px solid rgba(77,207,244,.17);font-size:8px;letter-spacing:.16em;color:#6e9cb4}
+    .carte-equipe .phrase-entete span {letter-spacing:.16em}
+    .carte-equipe .phrase-contenu {letter-spacing:.32em}
+    @media(max-width:700px) {
+      .pont-commandement {padding:15px 12px 10px;margin-top:14px}
+      .pont-entete {align-items:flex-start;flex-direction:column}
+      .pont-statut {align-self:flex-start}
+      .holo-scene {height:330px;min-height:330px}
+      .holo-vaisseau {inset:18% 8%}
+      .holo-vaisseau svg {width:100%}
+      .holo-cercle-a {height:82%}.holo-cercle-b {height:63%}.holo-cercle-c {height:43%}
+      .holo-label {min-width:86px;padding:6px 7px}
+      .holo-label b {font-size:14px}.holo-label span {font-size:7px}.holo-label small {font-size:6px}
+      .holo-label-nord {top:2%;left:1%}.holo-label-est {top:2%;right:1%}
+      .holo-label-sud {bottom:2%;left:1%}.holo-label-ouest {bottom:2%;right:1%}
+      .holo-coord {display:none}
+      .pont-pied {font-size:7px;flex-wrap:wrap}
+      .cartes-equipes {grid-template-columns:1fr}
+    }
+
+
+    /* Chrono intégré à la passerelle : console holographique */
+    .pont-console {position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(220px,.7fr);gap:14px;margin:8px 0 0;padding:16px 8px 4px;border:0;border-top:1px solid rgba(83,224,255,.28);border-radius:0;background:linear-gradient(180deg,rgba(12,65,91,.13),transparent 72%);box-shadow:inset 0 10px 24px rgba(56,192,255,.035)}
+    .pont-console .panneau {background:transparent;border:0;box-shadow:none;border-radius:0;backdrop-filter:none}
+    .pont-console .panneau::before {display:none}
+    .pont-console .panneau-temps {min-height:0}
+    .pont-console .zone-temps {padding:5px 14px 12px;grid-template-columns:1fr auto}
+    .pont-console .compte-a-rebours {font-size:clamp(54px,8vw,92px);letter-spacing:.07em;color:#e8ffff;text-shadow:0 0 7px #fff,0 0 18px #58eaff,0 0 42px rgba(49,197,255,.9);animation:chronoGlow 3.2s ease-in-out infinite}
+    @keyframes chronoGlow {50%{text-shadow:0 0 10px #fff,0 0 28px #58eaff,0 0 60px rgba(49,197,255,1)}}
+    .pont-console .libelle-temps {font-size:8px;color:#69dff5;letter-spacing:.3em}
+    .horloge-holo {position:relative;display:inline-grid;place-items:center;margin-top:10px;padding:5px 15px;min-width:130px;border:1px solid rgba(82,226,255,.38);border-radius:5px;background:linear-gradient(90deg,rgba(30,139,178,.12),rgba(75,87,174,.12));box-shadow:0 0 18px rgba(61,217,255,.13),inset 0 0 16px rgba(61,217,255,.08);overflow:hidden}
+    .horloge-holo::before,.horloge-holo::after {content:"";position:absolute;inset:3px;border:1px solid rgba(94,234,255,.13);pointer-events:none}
+    .horloge-holo::after {inset:auto 0 0;height:1px;background:#7cf4ff;box-shadow:0 0 12px #7cf4ff;animation:clockSweep 4s linear infinite}
+    @keyframes clockSweep {from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+    .pont-console .heure-actuelle {position:relative;z-index:1;margin:0;color:#aaf7ff;font-size:17px;letter-spacing:.2em;text-shadow:0 0 9px #4ceaff,0 0 20px rgba(55,202,255,.75)}
+    .horloge-pulse {position:absolute;inset:0;background:linear-gradient(110deg,transparent,rgba(105,245,255,.12),transparent);animation:clockPulse 3.5s ease-in-out infinite}
+    @keyframes clockPulse {50%{transform:translateX(70%);opacity:.35}}
+    .pont-console .anneau {width:148px;height:148px;border:1px solid rgba(93,237,255,.6);background:radial-gradient(circle,rgba(49,190,231,.22) 0 42%,rgba(8,34,64,.18) 44%,transparent 65%);box-shadow:0 0 12px #2abfff,0 0 35px rgba(42,184,255,.3),inset 0 0 28px rgba(85,234,255,.2)}
+    .pont-console .anneau::before {inset:5px;border:2px dotted rgba(112,246,255,.8);box-shadow:0 0 12px rgba(76,230,255,.7)}
+    .pont-console .anneau::after {inset:-8px;border:1px dashed rgba(164,123,255,.65);box-shadow:0 0 18px rgba(164,123,255,.22)}
+    .pont-console .anneau-interieur strong {font-size:27px;text-shadow:0 0 14px #58eaff}
+    .pont-console .commandes-temps {padding:0 14px 4px;gap:7px}
+    .pont-console .etat-partie {padding:8px 12px;border-left:1px solid rgba(82,220,255,.2)}
+    .pont-console .titre-panneau {font-size:10px;letter-spacing:.2em}
+    .pont-console .etat-ligne {padding:13px 0;border-bottom:1px solid rgba(85,234,255,.1)}
+    .pont-console .etat-ligne span {font-size:10px}
+    .pont-console .etat-valeur {font-size:12px}
+    .entete-section h2 {letter-spacing:.22em}
+    .entete-section p {display:none}
+    .titre-panneau .petit-label {display:none}
+    @media(max-width:700px) {
+      .pont-console {grid-template-columns:1fr;gap:8px;padding:13px 2px 2px}
+      .pont-console .etat-partie {border-left:0;border-top:1px solid rgba(82,220,255,.2);padding:8px 12px}
+      .pont-console .etat-ligne {display:inline-flex;width:49%;padding:8px 0;justify-content:space-between}
+      .pont-console .zone-temps {padding:5px 5px 12px;gap:4px}
+      .pont-console .anneau {width:104px;height:104px}
+      .pont-console .compte-a-rebours {font-size:clamp(44px,12vw,66px)}
+      .pont-console .commandes-temps {padding:0 5px 5px}
+      .pont-console button {padding:8px 9px;font-size:9px}
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--fond); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--texte);
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 50% -20%, rgba(28, 105, 160, .28), transparent 48%),
+        radial-gradient(ellipse at 100% 40%, rgba(91, 55, 170, .13), transparent 40%),
+        linear-gradient(145deg, #040914, #071426 55%, #050b16);
+      overflow-x: hidden;
+    }
+
+    #fond-3d {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .75;
+    }
+
+    .grille-fond {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .13;
+      background-image:
+        linear-gradient(rgba(75, 190, 255, .13) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(75, 190, 255, .13) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, black, transparent 88%);
+    }
+
+    .interface {
+      position: relative;
+      z-index: 1;
+      width: min(1800px, 100%);
+      margin: 0 auto;
+      padding: 22px clamp(14px, 2.4vw, 36px) 32px;
+    }
+
+    .entete {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding: 7px 2px 18px;
+      border-bottom: 1px solid var(--ligne);
+    }
+
+    .marque { display: flex; align-items: center; gap: 14px; }
+    .embleme {
+      width: 46px; height: 46px; display: grid; place-items: center;
+      border: 1px solid rgba(85,234,255,.7); border-radius: 13px;
+      color: var(--cyan); font-size: 22px;
+      box-shadow: 0 0 22px rgba(85,234,255,.18), inset 0 0 18px rgba(85,234,255,.1);
+      background: rgba(17, 62, 86, .3);
+    }
+    .surtitre { color: var(--cyan); font-size: 10px; letter-spacing: .25em; text-transform: uppercase; }
+    h1 { margin: 4px 0 0; font-size: clamp(19px, 2.2vw, 28px); letter-spacing: .09em; font-weight: 750; }
+    .statut-systeme { display: flex; align-items: center; gap: 9px; color: var(--secondaire); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .point-vivant { width: 8px; height: 8px; border-radius: 50%; background: var(--vert); box-shadow: 0 0 12px var(--vert); }
+
+    .grille-haut {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(280px, .8fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .panneau {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--ligne);
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(12, 31, 51, .92), rgba(6, 16, 31, .84));
+      box-shadow: var(--ombre);
+      backdrop-filter: blur(12px);
+    }
+    .panneau::before {
+      content: ""; position: absolute; inset: 0 auto auto 0; width: 110px; height: 1px;
+      background: linear-gradient(90deg, var(--cyan), transparent);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+    .titre-panneau {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 17px 10px; color: var(--cyan); font-size: 10px;
+      letter-spacing: .19em; text-transform: uppercase;
+    }
+    .petit-label { color: var(--secondaire); font-size: 10px; letter-spacing: .1em; }
+
+    .panneau-temps { min-height: 205px; }
+    .zone-temps {
+      display: grid; grid-template-columns: 1fr auto; align-items: center;
+      gap: 14px; padding: 2px 22px 18px;
+    }
+    .compte-a-rebours {
+      font-variant-numeric: tabular-nums; font-size: clamp(48px, 7vw, 82px);
+      line-height: 1; font-weight: 800; letter-spacing: .035em;
+      color: #f1fbff; text-shadow: 0 0 22px rgba(85,234,255,.34);
+    }
+    .libelle-temps { margin-top: 8px; color: var(--secondaire); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; }
+    .heure-actuelle { margin-top: 15px; color: var(--cyan); font-size: 16px; font-variant-numeric: tabular-nums; }
+    .anneau {
+      width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center;
+      border: 1px solid rgba(85,234,255,.3);
+      background: radial-gradient(circle, rgba(27,93,127,.18) 48%, transparent 50%);
+      box-shadow: 0 0 28px rgba(42,184,255,.12), inset 0 0 24px rgba(85,234,255,.08);
+      position: relative;
+    }
+    .anneau::before, .anneau::after {
+      content: ""; position: absolute; inset: 8px; border-radius: 50%;
+      border: 1px dashed rgba(85,234,255,.48); animation: rotation 28s linear infinite;
+    }
+    .anneau::after { inset: -5px; border-style: solid; border-color: rgba(164,123,255,.24); animation-direction: reverse; animation-duration: 42s; }
+    .anneau-interieur { text-align: center; color: var(--cyan); font-size: 10px; letter-spacing: .12em; }
+    .anneau-interieur strong { display: block; font-size: 24px; margin-bottom: 3px; color: white; }
+    @keyframes rotation { to { transform: rotate(360deg); } }
+
+    .commandes-temps { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 16px; }
+    button {
+      cursor: pointer; border: 1px solid rgba(85,234,255,.36); border-radius: 8px;
+      padding: 9px 13px; color: var(--texte); background: rgba(22,70,99,.36);
+      font: inherit; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+      text-transform: uppercase; transition: .18s ease;
+    }
+    button:hover:not(:disabled) { border-color: var(--cyan); box-shadow: 0 0 16px rgba(85,234,255,.2); transform: translateY(-1px); }
+    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    button:disabled { opacity: .35; cursor: not-allowed; }
+    .bouton-principal { color: #04111c; background: linear-gradient(100deg, #67edff, #53aaff); border-color: transparent; }
+    .bouton-danger { border-color: rgba(255,98,125,.45); color: #ff9aab; background: rgba(110,25,50,.2); }
+    .bouton-secondaire { background: rgba(35,47,88,.38); border-color: rgba(164,123,255,.4); }
+    .bouton-mini { padding: 7px 9px; font-size: 9px; }
+
+    .etat-partie { padding: 17px; display: flex; flex-direction: column; justify-content: space-between; min-height: 205px; }
+    .etat-ligne { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(140,169,189,.12); }
+    .etat-ligne:last-child { border-bottom: 0; }
+    .etat-ligne span:first-child { color: var(--secondaire); font-size: 11px; }
+    .etat-valeur { color: var(--texte); font-size: 11px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+    .badge-etat { padding: 5px 8px; border: 1px solid rgba(85,234,255,.3); border-radius: 5px; color: var(--cyan); font-size: 9px; }
+
+    .section-equipes { margin-top: 18px; }
+    .entete-section { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 0 2px 12px; }
+    .entete-section h2 { margin: 0; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; }
+    .entete-section p { margin: 5px 0 0; color: var(--secondaire); font-size: 11px; }
+    .cartes-equipes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+    .carte-equipe { padding: 15px; min-width: 0; }
+    .carte-equipe.correcte { border-color: rgba(101,255,193,.6); box-shadow: 0 0 25px rgba(101,255,193,.1); }
+    .carte-equipe.incorrecte { border-color: rgba(255,98,125,.45); }
+    .entete-equipe { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid rgba(140,169,189,.14); }
+    .numero-equipe { color: var(--cyan); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+    .pastille-resultat { font-size: 9px; letter-spacing: .1em; color: var(--secondaire); }
+    .pastille-resultat.ok { color: var(--vert); }
+    .pastille-resultat.ko { color: var(--rouge); }
+    .phrase-zone { margin: 13px 0; padding: 11px; min-height: 64px; border: 1px solid rgba(85,234,255,.16); border-radius: 8px; background: rgba(1,10,20,.42); }
+    .phrase-entete { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--secondaire); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .phrase-contenu { margin-top: 9px; color: #e9faff; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+    .phrase-masquee { color: var(--cyan); letter-spacing: .18em; }
+    .saisie-annee label { display: block; margin-bottom: 6px; color: var(--secondaire); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .ligne-saisie { display: flex; gap: 7px; }
+    input, textarea {
+      min-width: 0; width: 100%; color: var(--texte); background: rgba(1,10,20,.72);
+      border: 1px solid rgba(85,234,255,.26); border-radius: 7px; padding: 10px 11px;
+      font: inherit; font-size: 13px;
+    }
+    input::placeholder, textarea::placeholder { color: #607b91; }
+    input[type="number"] { font-variant-numeric: tabular-nums; }
+    .retour-validation { min-height: 16px; margin-top: 7px; font-size: 10px; color: var(--secondaire); }
+    .retour-validation.ok { color: var(--vert); }
+    .retour-validation.ko { color: var(--rouge); }
+    .groupes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 13px; }
+    .groupe { padding: 6px 3px; text-align: center; border: 1px solid rgba(140,169,189,.15); border-radius: 5px; color: var(--secondaire); font-size: 8px; letter-spacing: .05em; background: rgba(4,12,23,.45); }
+
+    .zone-inferieure { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr); gap: 16px; margin-top: 18px; }
+    .communication, .journal { padding-bottom: 13px; }
+    .corps-panneau { padding: 2px 17px 0; }
+    .aide { margin: 0 0 11px; color: var(--secondaire); font-size: 10px; line-height: 1.5; }
+    .selection-equipes { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 10px 0 12px; }
+    .selection-equipes label { display: flex; align-items: center; gap: 6px; color: #c5ddeb; font-size: 10px; cursor: pointer; }
+    input[type="checkbox"] { width: 14px; height: 14px; accent-color: var(--cyan); }
+    textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
+    .actions-message { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; }
+    .compteur-caracteres { color: var(--secondaire); font-size: 9px; }
+    .journal-liste { max-height: 240px; overflow: auto; padding: 0 17px; }
+    .evenement { display: grid; grid-template-columns: 58px 1fr; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(140,169,189,.12); font-size: 10px; line-height: 1.45; }
+    .evenement:last-child { border-bottom: 0; }
+    .evenement-heure { color: var(--cyan); font-variant-numeric: tabular-nums; }
+    .evenement-texte { color: #c4d8e5; overflow-wrap: anywhere; }
+    .evenement-texte strong { color: white; font-weight: 700; }
+    .pied { display: flex; justify-content: space-between; gap: 10px; margin-top: 17px; color: #607b91; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .note-prototype { color: var(--ambre); }
+
+    @media (max-width: 1150px) {
+      .cartes-equipes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .grille-haut, .zone-inferieure { grid-template-columns: 1fr; }
+      .zone-temps { grid-template-columns: 1fr auto; padding-inline: 16px; }
+      .anneau { width: 100px; height: 100px; }
+      .anneau-interieur strong { font-size: 19px; }
+      .statut-systeme { display: none; }
+    }
+    @media (max-width: 500px) {
+      .cartes-equipes { grid-template-columns: 1fr; }
+      .zone-temps { grid-template-columns: 1fr; }
+      .anneau { display: none; }
+      .entete-section { align-items: start; flex-direction: column; }
+      .pied { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
+
+    /* Habillage cockpit SF : couches HUD, balayage lumineux et panneaux holographiques. */
+    :root {
+      --fond: #02050d;
+      --panneau: rgba(5, 15, 31, .88);
+      --panneau-clair: rgba(8, 27, 49, .82);
+      --cyan: #70f7ff;
+      --bleu: #367dff;
+      --violet: #b46cff;
+      --vert: #78ffd0;
+      --ligne: rgba(87, 224, 255, .34);
+      --ombre: 0 0 34px rgba(23, 155, 255, .13), inset 0 0 26px rgba(31, 124, 197, .035);
+    }
+    body {
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(0, 151, 220, .19), transparent 38%),
+        radial-gradient(ellipse at 95% 60%, rgba(125, 45, 255, .16), transparent 34%),
+        radial-gradient(ellipse at 5% 85%, rgba(0, 212, 190, .09), transparent 30%),
+        linear-gradient(145deg, #01030a 0%, #061326 48%, #030713 100%);
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: 2; pointer-events: none;
+      opacity: .18; background: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(105,225,255,.10) 4px, transparent 5px);
+      mix-blend-mode: screen;
+    }
+    body::after {
+      content: ""; position: fixed; inset: 0; z-index: 2; pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,.48) 100%);
+    }
+    .grille-fond {
+      opacity: .24; background-size: 34px 34px;
+      background-image: linear-gradient(rgba(52,190,255,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(52,190,255,.13) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse at center, black 15%, transparent 82%);
+    }
+    .interface { max-width: 1900px; padding-top: 18px; }
+    .entete {
+      position: relative; padding: 12px 16px 18px; border: 1px solid rgba(87,224,255,.26);
+      border-left: 3px solid var(--cyan); background: linear-gradient(90deg, rgba(5,25,45,.78), rgba(5,13,29,.42));
+      box-shadow: 0 0 28px rgba(0,174,255,.09), inset 0 0 30px rgba(0,144,255,.035);
+      clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
+    }
+    .entete::after { content: "SYS // ONLINE"; position: absolute; right: 32px; bottom: 5px; color: rgba(112,247,255,.42); font: 8px ui-monospace, monospace; letter-spacing: .22em; }
+    .embleme {
+      width: 54px; height: 54px; border-radius: 8px; font-size: 27px;
+      border: 1px solid var(--cyan); background: linear-gradient(145deg, rgba(19,112,153,.34), rgba(14,27,65,.55));
+      box-shadow: 0 0 12px rgba(85,234,255,.45), 0 0 35px rgba(45,146,255,.22), inset 0 0 22px rgba(85,234,255,.2);
+      text-shadow: 0 0 12px var(--cyan);
+    }
+    .surtitre { text-shadow: 0 0 12px rgba(112,247,255,.8); }
+    h1 { font-size: clamp(20px, 2.5vw, 32px); letter-spacing: .17em; text-shadow: 0 0 22px rgba(73,199,255,.38); }
+    .statut-systeme { padding: 9px 12px; border: 1px solid rgba(120,255,208,.25); background: rgba(7,41,43,.28); clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px); }
+    .point-vivant { animation: pulsation 1.8s ease-in-out infinite; }
+    @keyframes pulsation { 50% { opacity: .38; box-shadow: 0 0 3px var(--vert); } }
+    .panneau {
+      border-radius: 3px; border-color: rgba(77,205,255,.34);
+      background: linear-gradient(135deg, rgba(7,27,49,.94), rgba(3,10,24,.91) 72%, rgba(10,18,43,.88));
+      box-shadow: var(--ombre), inset 0 1px 0 rgba(177,244,255,.08);
+      backdrop-filter: blur(18px) saturate(145%);
+    }
+    .panneau::before { width: 42%; height: 2px; background: linear-gradient(90deg, var(--cyan), var(--bleu), var(--violet), transparent); box-shadow: 0 0 14px var(--cyan); }
+    .panneau::after {
+      content: ""; position: absolute; top: 0; right: 0; width: 22px; height: 22px; pointer-events: none;
+      border-top: 1px solid rgba(112,247,255,.7); border-right: 1px solid rgba(112,247,255,.7);
+      filter: drop-shadow(0 0 5px var(--cyan));
+    }
+    .titre-panneau { padding-top: 16px; color: #8af8ff; text-shadow: 0 0 10px rgba(85,234,255,.4); }
+    .panneau-temps { min-height: 235px; background: radial-gradient(ellipse at 70% 45%, rgba(0,156,225,.14), transparent 45%), linear-gradient(120deg, rgba(5,26,48,.97), rgba(4,10,25,.94)); }
+    .zone-temps { padding-top: 8px; }
+    .compte-a-rebours { font-family: "Orbitron", "Segoe UI", sans-serif; font-size: clamp(56px, 8vw, 96px); letter-spacing: .07em; color: #e8fdff; text-shadow: 0 0 9px #70f7ff, 0 0 28px rgba(39,193,255,.68), 0 0 60px rgba(39,110,255,.32); }
+    .libelle-temps { color: #6ed7ef; }
+    .heure-actuelle { font-family: ui-monospace, monospace; letter-spacing: .18em; text-shadow: 0 0 12px rgba(112,247,255,.65); }
+    .anneau { width: 158px; height: 158px; border: 1px solid rgba(112,247,255,.55); background: radial-gradient(circle, rgba(0,180,255,.19) 0 44%, rgba(2,15,32,.5) 46% 58%, transparent 60%); box-shadow: 0 0 25px rgba(0,190,255,.24), inset 0 0 30px rgba(0,190,255,.18); }
+    .anneau::before { inset: 5px; border: 2px dashed rgba(112,247,255,.72); box-shadow: 0 0 12px rgba(112,247,255,.35); }
+    .anneau::after { inset: -10px; border: 1px solid rgba(180,108,255,.55); box-shadow: 0 0 18px rgba(180,108,255,.16); }
+    .anneau-interieur { text-shadow: 0 0 12px var(--cyan); }
+    .anneau-interieur strong { font-family: "Orbitron", "Segoe UI", sans-serif; font-size: 29px; text-shadow: 0 0 15px var(--cyan); }
+    button { border-radius: 3px; padding: 10px 15px; border-color: rgba(87,224,255,.5); background: linear-gradient(110deg, rgba(11,69,100,.56), rgba(16,32,69,.62)); box-shadow: inset 0 0 12px rgba(60,179,255,.06); }
+    button:hover:not(:disabled) { box-shadow: 0 0 8px rgba(85,234,255,.55), 0 0 24px rgba(40,150,255,.24), inset 0 0 12px rgba(85,234,255,.12); }
+    .bouton-principal { background: linear-gradient(100deg, #8dfaff, #52b8ff 55%, #8c80ff); box-shadow: 0 0 18px rgba(65,190,255,.28); color: #03101d; }
+    .bouton-danger { background: rgba(111,18,52,.34); box-shadow: inset 0 0 14px rgba(255,68,120,.08); }
+    .etat-partie { min-height: 235px; background: linear-gradient(145deg, rgba(10,24,53,.94), rgba(4,10,24,.95)); }
+    .etat-ligne { border-bottom-color: rgba(86,203,255,.15); }
+    .etat-valeur { font-family: ui-monospace, monospace; text-shadow: 0 0 9px rgba(85,234,255,.2); }
+    .badge-etat { border-radius: 2px; background: rgba(25,117,151,.15); box-shadow: 0 0 12px rgba(85,234,255,.12); }
+    .entete-section h2 { color: #d9faff; text-shadow: 0 0 16px rgba(72,197,255,.36); letter-spacing: .2em; }
+    .carte-equipe { padding: 17px; background: linear-gradient(160deg, rgba(7,28,49,.96), rgba(3,10,24,.96)); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+    .carte-equipe:hover { transform: translateY(-4px); border-color: rgba(112,247,255,.7); box-shadow: 0 0 28px rgba(25,165,255,.2), inset 0 0 25px rgba(25,165,255,.05); }
+    .carte-equipe:nth-child(2) { --accent-equipe: #b78aff; }
+    .carte-equipe:nth-child(3) { --accent-equipe: #68ffd0; }
+    .carte-equipe:nth-child(4) { --accent-equipe: #ffbd72; }
+    .carte-equipe .numero-equipe { color: var(--accent-equipe, var(--cyan)); text-shadow: 0 0 10px currentColor; }
+    .carte-equipe .phrase-zone { border-radius: 2px; border-color: rgba(87,224,255,.27); background: linear-gradient(110deg, rgba(0,19,35,.82), rgba(13,24,53,.52)); box-shadow: inset 0 0 18px rgba(0,170,255,.06); }
+    .phrase-contenu { text-shadow: 0 0 10px rgba(112,247,255,.12); }
+    .groupe { border-radius: 2px; border-color: rgba(87,224,255,.2); background: rgba(4,20,37,.72); color: #75b6cc; }
+    .groupe::before { content: "▸ "; color: var(--cyan); }
+    input, textarea { border-radius: 2px; border-color: rgba(87,224,255,.35); background: rgba(1,8,20,.82); box-shadow: inset 0 0 14px rgba(0,126,200,.07); }
+    input:focus, textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(112,247,255,.22), 0 0 18px rgba(44,185,255,.16), inset 0 0 14px rgba(0,126,200,.1); }
+    .communication, .journal { background: linear-gradient(145deg, rgba(7,25,47,.96), rgba(3,9,22,.96)); }
+    .journal-liste { scrollbar-color: rgba(85,234,255,.4) rgba(2,10,20,.5); }
+    .evenement { border-bottom-color: rgba(87,224,255,.13); }
+    .evenement-heure { font-family: ui-monospace, monospace; text-shadow: 0 0 8px rgba(112,247,255,.4); }
+    .pied { border-top: 1px solid rgba(87,224,255,.16); padding-top: 12px; font-family: ui-monospace, monospace; letter-spacing: .14em; }
+    @media (max-width: 760px) {
+      .entete::after { display: none; }
+      .anneau { width: 112px; height: 112px; }
+    }
+  
+
+    /* Boutons hexagonaux holographiques inspirés des références fournies */
+    button {
+      position:relative;
+      isolation:isolate;
+      overflow:hidden;
+      border:1px solid rgba(111,235,255,.72);
+      border-radius:0;
+      padding:9px 16px;
+      color:#c8f7ff;
+      background:linear-gradient(180deg,rgba(14,75,104,.72),rgba(5,27,51,.92));
+      clip-path:polygon(9% 0,91% 0,100% 50%,91% 100%,9% 100%,0 50%);
+      box-shadow:0 0 12px rgba(64,213,255,.17),inset 0 0 16px rgba(70,222,255,.12);
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      font-weight:700;
+      transition:background .22s ease,filter .22s ease,box-shadow .22s ease,transform .22s ease;
+    }
+    button::before {
+      content:"";
+      position:absolute;
+      z-index:-1;
+      inset:3px;
+      border:1px solid rgba(135,242,255,.42);
+      clip-path:polygon(9% 0,91% 0,100% 50%,91% 100%,9% 100%,0 50%);
+      pointer-events:none;
+    }
+    button::after {
+      content:"";
+      position:absolute;
+      z-index:-1;
+      inset:0;
+      background:linear-gradient(105deg,transparent 12%,rgba(146,250,255,.22) 48%,transparent 82%);
+      transform:translateX(-125%);
+      transition:transform .42s ease;
+      pointer-events:none;
+    }
+    button:hover:not(:disabled) {
+      color:#f0ffff;
+      border-color:#b5fbff;
+      background:linear-gradient(180deg,rgba(25,119,151,.9),rgba(10,46,79,.96));
+      box-shadow:0 0 20px rgba(66,220,255,.34),inset 0 0 22px rgba(87,230,255,.2);
+      filter:brightness(1.12);
+    }
+    button:hover:not(:disabled)::after {transform:translateX(125%)}
+    button:active:not(:disabled) {transform:scale(.97);filter:brightness(1.25)}
+    button:disabled {opacity:.3;filter:saturate(.5);box-shadow:none}
+    button:focus-visible {outline:1px solid #c1fcff;outline-offset:3px}
+    .bouton-principal {
+      color:#f0ffff;
+      border-color:#a6f8ff;
+      background:linear-gradient(180deg,rgba(35,150,178,.9),rgba(29,77,151,.94));
+      box-shadow:0 0 17px rgba(69,224,255,.35),inset 0 0 17px rgba(163,250,255,.24);
+    }
+    .bouton-principal:hover:not(:disabled) {
+      background:linear-gradient(180deg,rgba(69,201,218,.96),rgba(76,106,202,.98));
+      box-shadow:0 0 25px rgba(78,230,255,.55),inset 0 0 20px rgba(220,255,255,.3);
+    }
+    .bouton-secondaire {
+      color:#9bc8df;
+      border-color:rgba(91,190,224,.46);
+      background:linear-gradient(180deg,rgba(13,53,78,.7),rgba(5,22,43,.92));
+    }
+    .bouton-danger {
+      color:#ffb9cc;
+      border-color:rgba(255,117,157,.62);
+      background:linear-gradient(180deg,rgba(92,30,62,.7),rgba(38,17,43,.94));
+      box-shadow:0 0 12px rgba(255,82,139,.12),inset 0 0 14px rgba(255,82,139,.1);
+    }
+    .bouton-danger:hover:not(:disabled) {
+      background:linear-gradient(180deg,rgba(143,42,81,.86),rgba(65,19,55,.96));
+      box-shadow:0 0 20px rgba(255,91,149,.3),inset 0 0 18px rgba(255,120,166,.16);
+    }
+    .bouton-valider {
+      color:#aaffdf;
+      border-color:rgba(102,255,203,.62);
+      background:linear-gradient(180deg,rgba(15,89,82,.76),rgba(5,39,52,.94));
+    }
+    .bouton-valider:hover:not(:disabled) {
+      box-shadow:0 0 18px rgba(91,255,203,.3),inset 0 0 16px rgba(91,255,203,.16);
+    }
+    .bouton-mini {padding:7px 12px;font-size:9px}
+    @media(max-width:700px) {
+      button {padding:8px 12px;font-size:9px;letter-spacing:.09em}
+      .bouton-mini {padding:7px 9px;font-size:8px}
+    }
+
+  
+    /* Fenêtre de confirmation projetée dans la passerelle holographique */
+    .confirmation-holo[hidden] {display:none !important}
+    .confirmation-holo {
+      position:absolute; z-index:30; inset:12px;
+      display:grid; place-items:center; padding:18px;
+      border:1px solid rgba(104,237,255,.72); border-radius:12px;
+      background:
+        radial-gradient(ellipse at 50% 42%,rgba(24,116,157,.27),transparent 58%),
+        linear-gradient(135deg,rgba(3,17,35,.96),rgba(7,23,49,.97) 55%,rgba(20,17,54,.95));
+      box-shadow:0 0 28px rgba(65,216,255,.28),inset 0 0 45px rgba(67,207,255,.12);
+      backdrop-filter:blur(12px);
+      animation: holo-confirmation-entree .24s ease-out;
+    }
+    .confirmation-holo::before,.confirmation-holo::after {
+      content:"";position:absolute;pointer-events:none;inset:7px;
+      border:1px solid rgba(108,229,255,.25);clip-path:polygon(0 0,22% 0,22% 2px,2px 2px,2px 22%,0 22%,0 0,100% 0,100% 22%,calc(100% - 2px) 22%,calc(100% - 2px) 2px,78% 2px,78% 0,100% 0,100% 100%,78% 100%,78% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 78%,100% 78%,100% 100%,0 100%,0 78%,2px 78%,2px calc(100% - 2px),22% calc(100% - 2px),22% 100%);
+    }
+    .confirmation-holo::after {
+      inset:0;border:0;opacity:.45;
+      background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(105,225,255,.035) 6px 7px);
+    }
+    .confirmation-holo-grille {
+      position:absolute;inset:0;pointer-events:none;opacity:.2;
+      background:linear-gradient(90deg,transparent 49.8%,rgba(88,221,255,.22) 50%,transparent 50.2%),
+                 linear-gradient(0deg,transparent 49.8%,rgba(88,221,255,.18) 50%,transparent 50.2%);
+    }
+    .confirmation-holo-contenu {position:relative;z-index:1;width:min(100%,480px);text-align:center}
+    .confirmation-holo-surtitre {
+      color:#7bcfe2;font-size:9px;letter-spacing:.22em;font-weight:700;
+      display:flex;align-items:center;justify-content:center;gap:9px
+    }
+    .confirmation-holo-surtitre span {
+      width:6px;height:6px;border-radius:50%;background:#72ffe0;
+      box-shadow:0 0 10px #72ffe0;animation:holo-led 1.3s infinite alternate
+    }
+    .confirmation-holo-symbole {
+      width:58px;height:58px;margin:20px auto 13px;display:grid;place-items:center;
+      border:1px solid rgba(111,238,255,.72);border-radius:50%;
+      color:#b8fbff;font-size:32px;text-shadow:0 0 16px #51eaff;
+      box-shadow:0 0 22px rgba(70,224,255,.3),inset 0 0 18px rgba(70,224,255,.18);
+      animation:holo-anneau-pulse 2.4s ease-in-out infinite
+    }
+    .confirmation-holo h2 {
+      margin:0;color:#d9fbff;font-size:clamp(15px,2.4vw,21px);
+      letter-spacing:.16em;text-shadow:0 0 14px rgba(82,223,255,.5)
+    }
+    .confirmation-holo p {
+      max-width:390px;margin:13px auto 20px;color:#9ab9cc;
+      font-size:12px;line-height:1.65
+    }
+    .confirmation-holo-actions {display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+    .confirmation-holo-actions button {min-width:124px}
+    @keyframes holo-confirmation-entree {
+      from {opacity:0;transform:scale(.97);filter:blur(4px)}
+      to {opacity:1;transform:scale(1);filter:blur(0)}
+    }
+    @keyframes holo-led {from{opacity:.45}to{opacity:1}}
+    @keyframes holo-anneau-pulse {
+      0%,100% {box-shadow:0 0 14px rgba(70,224,255,.22),inset 0 0 12px rgba(70,224,255,.12)}
+      50% {box-shadow:0 0 29px rgba(70,224,255,.48),inset 0 0 22px rgba(70,224,255,.25)}
+    }
+    @media(max-width:600px) {
+      .confirmation-holo {inset:7px;padding:12px}
+      .confirmation-holo p {font-size:11px;margin:10px auto 15px}
+      .confirmation-holo-actions {gap:8px}
+      .confirmation-holo-actions button {min-width:112px}
+    }
+
+  
+    .confirmation-holo-large {width:min(100%,520px)}
+    .choix-reset {display:grid;gap:7px;margin:16px auto 19px;text-align:left}
+    .choix-reset-ligne {
+      position:relative;display:flex;align-items:center;gap:12px;
+      padding:10px 13px;border:1px solid rgba(92,207,239,.25);
+      background:linear-gradient(100deg,rgba(10,49,76,.6),rgba(8,23,48,.65));
+      cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s;
+    }
+    .choix-reset-ligne:hover {border-color:rgba(111,235,255,.65);box-shadow:0 0 13px rgba(71,215,255,.1)}
+    .choix-reset-ligne input {position:absolute;opacity:0;pointer-events:none}
+    .choix-reset-case {
+      flex:0 0 19px;width:19px;height:19px;border:1px solid rgba(111,226,255,.62);
+      background:rgba(2,15,31,.8);box-shadow:inset 0 0 8px rgba(70,211,255,.12);
+      clip-path:polygon(18% 0,82% 0,100% 18%,100% 82%,82% 100%,18% 100%,0 82%,0 18%);
+      position:relative;
+    }
+    .choix-reset-ligne input:checked + .choix-reset-case {
+      border-color:#9cffff;background:linear-gradient(145deg,#55eaff,#5579d9);
+      box-shadow:0 0 13px rgba(80,227,255,.55),inset 0 0 7px rgba(255,255,255,.55)
+    }
+    .choix-reset-ligne input:checked + .choix-reset-case::after {
+      content:"✓";position:absolute;inset:0;display:grid;place-items:center;
+      color:#031927;font-size:14px;font-weight:900
+    }
+    .choix-reset-ligne input:focus-visible + .choix-reset-case {outline:2px solid #d0ffff;outline-offset:3px}
+    .choix-reset-ligne strong {display:block;color:#c9f7ff;font-size:10px;letter-spacing:.13em}
+    .choix-reset-ligne small {display:block;margin-top:4px;color:#779eb6;font-size:9px;letter-spacing:.04em}
+    .choix-reset-total {border-color:rgba(167,136,255,.48);background:linear-gradient(100deg,rgba(50,35,91,.5),rgba(12,27,58,.7))}
+    .choix-reset-total strong {color:#d7c8ff}
+    @media(max-width:600px) {
+      .choix-reset-ligne {padding:9px 10px}
+      .choix-reset-ligne strong {font-size:9px}
+      .choix-reset-ligne small {font-size:8px}
+    }
+
+  </style>
+</head>
+<body>
+  <canvas id="fond-3d" aria-hidden="true"></canvas>
+  <div class="grille-fond" aria-hidden="true"></div>
+
+  <main class="interface">
+    <header class="entete">
+      <div class="marque">
+        <div class="embleme" aria-hidden="true">⌬</div>
+        <div>
+          <div class="surtitre">JEUX ASSEMBLÉES 2026 · Centre de contrôle</div>
+          <h1>SUPERVISION DE LA PARTIE</h1>
+        </div>
+      </div>
+      <div class="statut-systeme"><span class="point-vivant"></span> Interface locale · Mode prototype</div>
+    </header>
+
+
+    <section class="pont-commandement" aria-label="Salle de commandement holographique">
+      <div class="pont-entete">
+        <div>
+          <div class="pont-surtitre">USS ASSEMBLÉES · PONT DE COMMANDEMENT</div>
+          <h2>PASSERELLE</h2>
+          
+        </div>
+        <div class="pont-statut"><i></i> SYSTÈMES OK <span>●</span></div>
+      </div>
+      <div class="holo-scene">
+        <div class="holo-grille"></div>
+        <div class="holo-scan"></div>
+        <div class="holo-cercle holo-cercle-a"></div>
+        <div class="holo-cercle holo-cercle-b"></div>
+        <div class="holo-cercle holo-cercle-c"></div>
+        <div class="holo-axes"></div>
+        <div class="holo-vaisseau">
+          <svg viewBox="0 0 620 330" role="img" aria-label="Projection holographique d'un vaisseau spatial">
+            <defs>
+              <linearGradient id="coque" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#e4ffff" stop-opacity=".92"/>
+                <stop offset=".48" stop-color="#48cfff" stop-opacity=".62"/>
+                <stop offset="1" stop-color="#6d70ff" stop-opacity=".35"/>
+              </linearGradient>
+              <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <g fill="none" stroke="#6cecff" stroke-width="1.4" opacity=".72" filter="url(#glow)">
+              <path d="M310 22 L350 112 L520 180 L400 198 L350 250 L310 286 L270 250 L220 198 L100 180 L270 112 Z" fill="url(#coque)" fill-opacity=".18"/>
+              <path d="M310 22 L310 286 M270 112 L350 112 M220 198 L400 198 M100 180 L220 198 L270 250 M520 180 L400 198 L350 250"/>
+              <path d="M280 120 L310 66 L340 120 L360 185 L310 230 L260 185 Z" fill="#59eaff" fill-opacity=".12"/>
+              <path d="M290 130 L310 94 L330 130 L338 176 L310 208 L282 176 Z"/>
+              <path d="M100 180 L160 156 L220 198 L190 218 Z" fill="#8b78ff" fill-opacity=".14"/>
+              <path d="M520 180 L460 156 L400 198 L430 218 Z" fill="#8b78ff" fill-opacity=".14"/>
+              <path d="M270 250 L290 278 L310 286 L330 278 L350 250"/>
+              <path d="M294 250 L310 300 L326 250" stroke="#b5faff" stroke-width="2.4"/>
+            </g>
+            <g fill="#9af7ff" filter="url(#glow)">
+              <circle cx="310" cy="80" r="4"/><circle cx="310" cy="220" r="3"/>
+              <circle cx="170" cy="181" r="3"/><circle cx="450" cy="181" r="3"/>
+            </g>
+            <g fill="none" stroke="#a18bff" stroke-width="1" stroke-dasharray="4 7" opacity=".8">
+              <path d="M60 165 H560 M310 8 V320"/>
+              <path d="M120 70 L500 260 M500 70 L120 260"/>
+            </g>
+          </svg>
+        </div>
+        <div class="holo-label holo-label-nord"><b>01</b><span>UNITÉ ALPHA</span><small>CANAL EN LIGNE</small></div>
+        <div class="holo-label holo-label-est"><b>02</b><span>UNITÉ BÊTA</span><small>CANAL EN LIGNE</small></div>
+        <div class="holo-label holo-label-sud"><b>03</b><span>UNITÉ GAMMA</span><small>CANAL EN LIGNE</small></div>
+        <div class="holo-label holo-label-ouest"><b>04</b><span>UNITÉ DELTA</span><small>CANAL EN LIGNE</small></div>
+        <div class="holo-coord holo-coord-a">SECTEUR 07 · ORBITE 42</div>
+        <div class="holo-coord holo-coord-b">SCAN TACTIQUE // 4 SIGNATURES DÉTECTÉES</div>
+        <div class="holo-core"><span>JA</span><small>COMMAND</small></div>
+      </div>
+      <div class="pont-pied">
+        <span><i></i> HOLO ACTIVE</span>
+        <span>UNITÉS : 04 / 04</span>
+        <span>MODE : ACTIF</span>
+      </div>
+    <div class="pont-console" aria-label="Commandes de mission">
+        <div class="panneau panneau-temps">
+        
+        <div class="zone-temps">
+          <div>
+            <div id="compte-a-rebours" class="compte-a-rebours" aria-live="off">35:00</div>
+            <div class="libelle-temps">TEMPS RESTANT</div>
+            <div class="horloge-holo"><span class="horloge-pulse"></span><div id="heure-actuelle" class="heure-actuelle">--:--:--</div></div>
+          </div>
+          <div class="anneau" aria-hidden="true"><div class="anneau-interieur"><strong id="pourcentage-temps">100%</strong>MISSION</div></div>
+        </div>
+        <div class="commandes-temps">
+          <button id="demarrer" class="bouton-principal">▶ GO</button>
+          <button id="pause-reprise" class="bouton-secondaire" disabled>Ⅱ PAUSE</button>
+          <button id="terminer" class="bouton-danger" disabled>■ STOP</button>
+          <button id="reset-chrono" class="bouton-mini bouton-reset" title="Réinitialiser le chronomètre">↺ RESET CHRONO</button>
+          <button id="reinitialiser" class="bouton-mini bouton-reset" title="Réinitialiser les données">⌫ RÉINITIALISATION</button>
+        </div>
+      </div>
+  <aside class="panneau etat-partie" aria-label="État général">
+        <div class="titre-panneau" style="padding:0 0 8px">ÉTAT <span class="badge-etat" id="badge-partie">EN ATTENTE</span></div>
+        <div class="etat-ligne"><span>Unités</span><strong class="etat-valeur">04 / 04</strong></div>
+        <div class="etat-ligne"><span>Validées</span><strong class="etat-valeur" id="equipes-validees">00 / 04</strong></div>
+        <div class="etat-ligne"><span>Durée</span><strong class="etat-valeur">35:00</strong></div>
+        <div class="etat-ligne"><span>Liaison</span><strong class="etat-valeur"><span class="point-vivant" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>Local</strong></div>
+      </aside>
+</div>
+
+    
+    
+      
+      <div id="confirmation-reset" class="confirmation-holo" hidden
+           role="dialog" aria-modal="true" aria-labelledby="confirmation-reset-titre"
+           aria-describedby="confirmation-reset-texte">
+        <div class="confirmation-holo-grille"></div>
+        <div class="confirmation-holo-contenu confirmation-holo-large">
+          <div class="confirmation-holo-surtitre"><span></span> PROTOCOLE SYSTÈME // PURGE SÉLECTIVE</div>
+          <div class="confirmation-holo-symbole" aria-hidden="true">⌘</div>
+          <h2 id="confirmation-reset-titre">RÉINITIALISER LES DONNÉES</h2>
+          <p id="confirmation-reset-texte">Sélectionner les données à effacer.</p>
+          <div class="choix-reset" role="group" aria-label="Données à réinitialiser">
+            <label class="choix-reset-ligne">
+              <input type="checkbox" id="reset-journal">
+              <span class="choix-reset-case"></span>
+              <span><strong>JOURNAL SEUL</strong><small>Effacer l'historique des événements</small></span>
+            </label>
+            <label class="choix-reset-ligne">
+              <input type="checkbox" id="reset-suivi">
+              <span class="choix-reset-case"></span>
+              <span><strong>SUIVI DES RÉPONSES</strong><small>Effacer les validations et les révélations</small></span>
+            </label>
+            <label class="choix-reset-ligne">
+              <input type="checkbox" id="reset-reponses">
+              <span class="choix-reset-case"></span>
+              <span><strong>RÉPONSES DES ÉQUIPES</strong><small>Effacer les années saisies et le suivi associé</small></span>
+            </label>
+            <label class="choix-reset-ligne choix-reset-total">
+              <input type="checkbox" id="reset-tout">
+              <span class="choix-reset-case"></span>
+              <span><strong>TOUTES LES DONNÉES</strong><small>Tout effacer et remettre le chronomètre à zéro</small></span>
+            </label>
+          </div>
+          <div class="confirmation-holo-actions">
+            <button type="button" id="annuler-reset" class="bouton-secondaire">ANNULER</button>
+            <button type="button" id="confirmer-reset" class="bouton-principal">CONFIRMER</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="section-equipes">
+      <div class="entete-section">
+        <div><h2>ÉQUIPES</h2></div>
+        
+      </div>
+      <div class="cartes-equipes" id="cartes-equipes">
+        <article class="panneau carte-equipe" data-equipe="1">
+          <div class="entete-equipe"><span class="numero-equipe">UNITÉ 01</span><span class="pastille-resultat" id="etat-1">EN ATTENTE</span></div>
+          <div class="phrase-zone">
+            <div class="phrase-entete"><span>PHRASE FINALE</span><button class="bouton-mini bouton-voir" data-equipe="1" aria-pressed="false">◉ VOIR</button></div>
+            <div class="phrase-contenu phrase-masquee" aria-label="Phrase finale masquée" id="phrase-1">••••••••••••••••••</div>
+          </div>
+          <div class="saisie-annee"><label for="annee-1">ANNÉE</label><div class="ligne-saisie"><input id="annee-1" type="number" inputmode="numeric" min="1000" max="2999" placeholder="AAAA"><button class="bouton-mini bouton-valider" data-equipe="1">OK</button></div><div class="retour-validation" id="retour-1" aria-live="polite">—</div></div>
+          <div class="groupes"><span class="groupe">GROUPE 1</span><span class="groupe">GROUPE 2</span><span class="groupe">GROUPE 3</span><span class="groupe">GROUPE 4</span></div>
+        </article>
+
+        <article class="panneau carte-equipe" data-equipe="2">
+          <div class="entete-equipe"><span class="numero-equipe">UNITÉ 02</span><span class="pastille-resultat" id="etat-2">EN ATTENTE</span></div>
+          <div class="phrase-zone">
+            <div class="phrase-entete"><span>PHRASE FINALE</span><button class="bouton-mini bouton-voir" data-equipe="2" aria-pressed="false">◉ VOIR</button></div>
+            <div class="phrase-contenu phrase-masquee" aria-label="Phrase finale masquée" id="phrase-2">••••••••••••••••••</div>
+          </div>
+          <div class="saisie-annee"><label for="annee-2">ANNÉE</label><div class="ligne-saisie"><input id="annee-2" type="number" inputmode="numeric" min="1000" max="2999" placeholder="AAAA"><button class="bouton-mini bouton-valider" data-equipe="2">OK</button></div><div class="retour-validation" id="retour-2" aria-live="polite">—</div></div>
+          <div class="groupes"><span class="groupe">GROUPE 1</span><span class="groupe">GROUPE 2</span><span class="groupe">GROUPE 3</span><span class="groupe">GROUPE 4</span></div>
+        </article>
+
+        <article class="panneau carte-equipe" data-equipe="3">
+          <div class="entete-equipe"><span class="numero-equipe">UNITÉ 03</span><span class="pastille-resultat" id="etat-3">EN ATTENTE</span></div>
+          <div class="phrase-zone">
+            <div class="phrase-entete"><span>PHRASE FINALE</span><button class="bouton-mini bouton-voir" data-equipe="3" aria-pressed="false">◉ VOIR</button></div>
+            <div class="phrase-contenu phrase-masquee" aria-label="Phrase finale masquée" id="phrase-3">••••••••••••••••••</div>
+          </div>
+          <div class="saisie-annee"><label for="annee-3">ANNÉE</label><div class="ligne-saisie"><input id="annee-3" type="number" inputmode="numeric" min="1000" max="2999" placeholder="AAAA"><button class="bouton-mini bouton-valider" data-equipe="3">OK</button></div><div class="retour-validation" id="retour-3" aria-live="polite">—</div></div>
+          <div class="groupes"><span class="groupe">GROUPE 1</span><span class="groupe">GROUPE 2</span><span class="groupe">GROUPE 3</span><span class="groupe">GROUPE 4</span></div>
+        </article>
+
+        <article class="panneau carte-equipe" data-equipe="4">
+          <div class="entete-equipe"><span class="numero-equipe">UNITÉ 04</span><span class="pastille-resultat" id="etat-4">EN ATTENTE</span></div>
+          <div class="phrase-zone">
+            <div class="phrase-entete"><span>PHRASE FINALE</span><button class="bouton-mini bouton-voir" data-equipe="4" aria-pressed="false">◉ VOIR</button></div>
+            <div class="phrase-contenu phrase-masquee" aria-label="Phrase finale masquée" id="phrase-4">••••••••••••••••••</div>
+          </div>
+          <div class="saisie-annee"><label for="annee-4">ANNÉE</label><div class="ligne-saisie"><input id="annee-4" type="number" inputmode="numeric" min="1000" max="2999" placeholder="AAAA"><button class="bouton-mini bouton-valider" data-equipe="4">OK</button></div><div class="retour-validation" id="retour-4" aria-live="polite">—</div></div>
+          <div class="groupes"><span class="groupe">GROUPE 1</span><span class="groupe">GROUPE 2</span><span class="groupe">GROUPE 3</span><span class="groupe">GROUPE 4</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="zone-inferieure">
+      <section class="panneau communication">
+        <div class="titre-panneau"><span>CANAL</span><span class="petit-label">TX</span></div>
+        <div class="corps-panneau">
+          <p class="aide">DESTINATAIRES</p>
+          <div class="selection-equipes">
+            <label><input type="checkbox" name="destinataire" value="1"> Équipe 1</label>
+            <label><input type="checkbox" name="destinataire" value="2"> Équipe 2</label>
+            <label><input type="checkbox" name="destinataire" value="3"> Équipe 3</label>
+            <label><input type="checkbox" name="destinataire" value="4"> Équipe 4</label>
+            <label><input type="checkbox" id="toutes-equipes"> Toutes</label>
+          </div>
+          <textarea id="message" maxlength="500" placeholder="Message…"></textarea>
+          <div class="actions-message"><span class="compteur-caracteres" id="compteur-message">0 / 500</span><button id="envoyer-message" class="bouton-principal">⇧ DIFFUSER</button></div>
+        </div>
+      </section>
+
+      <section class="panneau journal">
+        <div class="titre-panneau"><span>LOG</span><span class="petit-label">LIVE</span></div>
+        <div class="journal-liste" id="journal" aria-live="polite">
+          <div class="evenement"><span class="evenement-heure">--:--:--</span><span class="evenement-texte"><strong>Système :</strong> Console de supervision initialisée.</span></div>
+        </div>
+      </section>
+    </section>
+
+    <footer class="pied">
+      <span>JEUX ASSEMBLÉES 2026 · Supervision</span>
+      <span class="note-prototype">Prototype visuel — aucune donnée n'est enregistrée sur le serveur</span>
+      <span>Accès porte des étoiles : indépendant</span>
+    </footer>
+  </main>
+
+  <script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+/**
+ * Références historiques des quatre parcours, issues du document de cadrage des thèmes.
+ * Les phrases-thèmes exactes ne sont pas présentes dans les fichiers fournis :
+ * elles devront être injectées depuis les données du jeu lors de l'intégration.
+ */
+const EQUIPES = {
+  1: { annee: 1879, phrase: null },
+  2: { annee: 1914, phrase: null },
+  3: { annee: 1922, phrase: null },
+  4: { annee: 1931, phrase: null }
+};
+
+const DUREE_INITIALE = 35 * 60;
+const etat = {
+  statut: "attente",
+  secondesRestantes: DUREE_INITIALE,
+  equipesValidees: new Set(),
+  phrasesVisibles: new Set(),
+  intervalle: null
+};
+
+/**
+ * Récupère un élément HTML à partir de son identifiant.
+ * @param {string} identifiant Identifiant de l'élément recherché.
+ * @returns {HTMLElement} Élément correspondant.
+ */
+function element(identifiant) {
+  return document.getElementById(identifiant);
+}
+
+/**
+ * Formate un nombre de secondes sous la forme MM:SS.
+ * @param {number} secondes Nombre de secondes à afficher.
+ * @returns {string} Durée formatée.
+ */
+function formaterDuree(secondes) {
+  const minutes = Math.floor(secondes / 60);
+  const reste = secondes % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(reste).padStart(2, "0")}`;
+}
+
+/**
+ * Ajoute une entrée horodatée au journal des événements.
+ * @param {string} message Description de l'événement.
+ * @returns {void}
+ */
+function journaliser(message) {
+  const ligne = document.createElement("div");
+  const heure = new Date().toLocaleTimeString("fr-FR");
+  ligne.className = "evenement";
+
+  const horodatage = document.createElement("span");
+  horodatage.className = "evenement-heure";
+  horodatage.textContent = heure;
+
+  const contenu = document.createElement("span");
+  contenu.className = "evenement-texte";
+  contenu.textContent = message;
+
+  ligne.append(horodatage, contenu);
+  element("journal").prepend(ligne);
+}
+
+/**
+ * Met à jour les éléments visuels du compte à rebours.
+ * @returns {void}
+ */
+function actualiserTemps() {
+  const enDepassement = etat.secondesRestantes < 0;
+  const affichage = enDepassement
+    ? `+${formaterDuree(Math.abs(etat.secondesRestantes))}`
+    : formaterDuree(etat.secondesRestantes);
+  element("compte-a-rebours").textContent = affichage;
+  element("heure-actuelle").textContent = new Date().toLocaleTimeString("fr-FR");
+  const progression = Math.max(0, Math.round((etat.secondesRestantes / DUREE_INITIALE) * 100));
+  document.querySelector(".libelle-temps").textContent = enDepassement ? "Dépassement du temps de référence" : "Temps restant";
+  element("pourcentage-temps").textContent = `${progression}%`;
+}
+
+/**
+ * Met à jour les boutons et le badge selon l'état de la partie.
+ * @returns {void}
+ */
+function actualiserCommandes() {
+  const enAttente = etat.statut === "attente";
+  const enCours = etat.statut === "en_cours";
+  const enPause = etat.statut === "pause";
+  const terminee = etat.statut === "terminee";
+
+  element("demarrer").disabled = !enAttente;
+  const boutonPauseReprise = element("pause-reprise");
+  boutonPauseReprise.disabled = !(enCours || enPause);
+  boutonPauseReprise.textContent = enPause ? "↻ REPRISE" : "Ⅱ PAUSE";
+  boutonPauseReprise.classList.toggle("bouton-principal", enPause);
+  boutonPauseReprise.classList.toggle("bouton-secondaire", !enPause);
+  element("terminer").disabled = !(enCours || enPause);
+  element("badge-partie").textContent = ({
+    attente: "EN ATTENTE",
+    en_cours: "EN COURS",
+    pause: "EN PAUSE",
+    terminee: "TERMINÉE"
+  })[etat.statut];
+
+  document.querySelectorAll(".bouton-valider").forEach((bouton) => {
+    bouton.disabled = terminee;
+  });
+  document.querySelectorAll(".saisie-annee input").forEach((champ) => {
+    champ.disabled = terminee;
+  });
+}
+
+/**
+ * Démarre le compte à rebours de la partie.
+ * @returns {void}
+ */
+function demarrerPartie() {
+  if (etat.statut !== "attente") return;
+  etat.statut = "en_cours";
+  journaliser("Départ de la partie.");
+  lancerDecompte();
+  actualiserCommandes();
+}
+
+/**
+ * Met le compte à rebours en pause.
+ * @returns {void}
+ */
+function mettreEnPause() {
+  if (etat.statut !== "en_cours") return;
+  clearInterval(etat.intervalle);
+  etat.intervalle = null;
+  etat.statut = "pause";
+  journaliser("Partie mise en pause.");
+  actualiserCommandes();
+}
+
+/**
+ * Relance le compte à rebours après une pause.
+ * @returns {void}
+ */
+function reprendrePartie() {
+  if (etat.statut !== "pause") return;
+  etat.statut = "en_cours";
+  journaliser("Reprise de la partie.");
+  lancerDecompte();
+  actualiserCommandes();
+}
+
+/**
+ * Bascule le bouton unique entre pause et reprise.
+ * @returns {void}
+ */
+function basculerPauseReprise() {
+  if (etat.statut === "en_cours") {
+    mettreEnPause();
+  } else if (etat.statut === "pause") {
+    reprendrePartie();
+  }
+}
+
+/**
+ * Termine la partie et bloque les validations d'années.
+ * @returns {void}
+ */
+function terminerPartie() {
+  if (!["en_cours", "pause"].includes(etat.statut)) return;
+  clearInterval(etat.intervalle);
+  etat.intervalle = null;
+  etat.statut = "terminee";
+  journaliser("Fin de la partie déclenchée par le superviseur.");
+  actualiserCommandes();
+}
+
+/**
+ * Lance le décompte à la seconde et arrête le jeu à zéro.
+ * @returns {void}
+ */
+function lancerDecompte() {
+  clearInterval(etat.intervalle);
+  actualiserTemps();
+  etat.intervalle = setInterval(() => {
+    if (etat.statut !== "en_cours") return;
+    etat.secondesRestantes -= 1;
+    actualiserTemps();
+
+    if (etat.secondesRestantes === -1) {
+      journaliser("35 minutes écoulées : la partie continue en dépassement.");
+    }
+  }, 1000);
+}
+
+/**
+ * Réinitialise le chronomètre et l'état de partie de la maquette.
+ * @returns {void}
+ */
+function reinitialiserChronometre() {
+  clearInterval(etat.intervalle);
+  etat.intervalle = null;
+  etat.statut = "attente";
+  etat.secondesRestantes = DUREE_INITIALE;
+  actualiserTemps();
+  actualiserCommandes();
+  journaliser("Chronomètre réinitialisé. Les données des équipes sont conservées.");
+}
+
+/**
+ * Ouvre la confirmation holographique de réinitialisation.
+ * @returns {void}
+ */
+function ouvrirConfirmationReinitialisation() {
+  const dialogue = element("confirmation-reset");
+  ["reset-journal", "reset-suivi", "reset-reponses", "reset-tout"].forEach((id) => {
+    element(id).checked = false;
+  });
+  dialogue.hidden = false;
+  element("confirmer-reset").focus();
+}
+
+/**
+ * Ferme la confirmation holographique sans modifier la partie.
+ * @returns {void}
+ */
+function fermerConfirmationReinitialisation() {
+  element("confirmation-reset").hidden = true;
+  element("reinitialiser").focus();
+}
+
+/**
+ * Confirme la réinitialisation de la partie.
+ * @returns {void}
+ */
+/**
+ * Synchronise la case « toutes les données » avec les trois sélections.
+ * @returns {void}
+ */
+function actualiserSelectionReinitialisation() {
+  element("reset-tout").checked =
+    element("reset-journal").checked &&
+    element("reset-suivi").checked &&
+    element("reset-reponses").checked;
+}
+
+function viderJournal() {
+  element("journal").innerHTML = "";
+}
+
+function reinitialiserSuiviReponses() {
+  etat.equipesValidees.clear();
+  etat.phrasesVisibles.clear();
+  for (let numero = 1; numero <= 4; numero += 1) {
+    const carte = document.querySelector(`.carte-equipe[data-equipe="${numero}"]`);
+    const statut = element(`etat-${numero}`);
+    const retour = element(`retour-${numero}`);
+    const phrase = element(`phrase-${numero}`);
+    const bouton = document.querySelector(`.bouton-voir[data-equipe="${numero}"]`);
+    carte.classList.remove("correcte", "incorrecte");
+    statut.textContent = "EN ATTENTE";
+    statut.className = "pastille-resultat";
+    retour.textContent = "—";
+    retour.className = "retour-validation";
+    phrase.textContent = "• • • • • • • • • • • • • •";
+    phrase.classList.add("phrase-masquee");
+    bouton.disabled = false;
+    bouton.textContent = "◉ VOIR";
+    bouton.setAttribute("aria-pressed", "false");
+  }
+  actualiserNombreEquipesValidees();
+}
+
+function confirmerReinitialisation() {
+  const journal = element("reset-journal").checked;
+  const suivi = element("reset-suivi").checked;
+  const reponses = element("reset-reponses").checked;
+  const tout = element("reset-tout").checked;
+
+  if (journal || tout) viderJournal();
+  if (suivi || reponses || tout) reinitialiserSuiviReponses();
+  if (reponses || tout) {
+    for (let numero = 1; numero <= 4; numero += 1) {
+      element(`annee-${numero}`).value = "";
+    }
+  }
+  if (tout) {
+    reinitialiserChronometre();
+    element("message").value = "";
+    actualiserCompteurMessage();
+    document.querySelectorAll('input[name="destinataire"]').forEach((caseEquipe) => {
+      caseEquipe.checked = false;
+    });
+  }
+
+  const actions = [];
+  if (journal || tout) actions.push("journal");
+  if (suivi || reponses || tout) actions.push("suivi des réponses");
+  if (reponses || tout) actions.push("réponses des équipes");
+  if (tout) actions.push("chronomètre et données de communication");
+  if (actions.length) {
+    // L'entrée est ajoutée après une purge du journal uniquement si celui-ci n'a pas été demandé seul.
+    if (!(journal && !suivi && !reponses && !tout)) {
+      journaliser(`Réinitialisation effectuée : ${actions.join(", ")}.`);
+    }
+  }
+
+  element("confirmation-reset").hidden = true;
+  element("reinitialiser").focus();
+}
+
+/**
+ * Affiche ou masque la phrase-thème d'une équipe.
+ * @param {number} numeroEquipe Numéro de l'équipe concernée.
+ * @returns {void}
+ */
+function basculerPhrase(numeroEquipe) {
+  const phrase = EQUIPES[numeroEquipe].phrase;
+  const zone = element(`phrase-${numeroEquipe}`);
+  const bouton = document.querySelector(`.bouton-voir[data-equipe="${numeroEquipe}"]`);
+
+  if (etat.equipesValidees.has(numeroEquipe)) {
+    zone.textContent = phrase ?? "Phrase finale à connecter aux données du jeu.";
+    zone.classList.remove("phrase-masquee");
+    bouton.textContent = "✓ Dévoilée";
+    bouton.disabled = true;
+    return;
+  }
+
+  if (etat.phrasesVisibles.has(numeroEquipe)) {
+    etat.phrasesVisibles.delete(numeroEquipe);
+    zone.textContent = "••••••••••••••••••";
+    zone.classList.add("phrase-masquee");
+    bouton.textContent = "◉ VOIR";
+    bouton.setAttribute("aria-pressed", "false");
+    journaliser(`Phrase finale de l'équipe ${numeroEquipe} masquée.`);
+    return;
+  }
+
+  etat.phrasesVisibles.add(numeroEquipe);
+  zone.textContent = phrase ?? "Phrase finale à connecter aux données du jeu.";
+  zone.classList.remove("phrase-masquee");
+  bouton.textContent = "◎ Masquer";
+  bouton.setAttribute("aria-pressed", "true");
+  journaliser(`Phrase finale de l'équipe ${numeroEquipe} affichée.`);
+}
+
+/**
+ * Compare l'année saisie à l'année de référence de l'équipe.
+ * Une réponse correcte dévoile automatiquement la phrase-thème.
+ * @param {number} numeroEquipe Numéro de l'équipe à contrôler.
+ * @returns {void}
+ */
+function validerAnnee(numeroEquipe) {
+  const saisie = element(`annee-${numeroEquipe}`);
+  const retour = element(`retour-${numeroEquipe}`);
+  const carte = document.querySelector(`.carte-equipe[data-equipe="${numeroEquipe}"]`);
+  const statut = element(`etat-${numeroEquipe}`);
+  const valeur = Number(saisie.value);
+
+  retour.className = "retour-validation";
+  carte.classList.remove("correcte", "incorrecte");
+
+  if (!saisie.value || !Number.isInteger(valeur) || valeur < 1000 || valeur > 2999) {
+    retour.textContent = "Saisir une année valide à quatre chiffres.";
+    retour.classList.add("ko");
+    return;
+  }
+
+  if (valeur !== EQUIPES[numeroEquipe].annee) {
+    etat.equipesValidees.delete(numeroEquipe);
+    statut.textContent = "INCORRECT";
+    statut.className = "pastille-resultat ko";
+    retour.textContent = "Année incorrecte. L'équipe peut poursuivre ses recherches.";
+    retour.classList.add("ko");
+    carte.classList.add("incorrecte");
+    journaliser(`Année incorrecte saisie pour l'équipe ${numeroEquipe}.`);
+    actualiserNombreEquipesValidees();
+    return;
+  }
+
+  etat.equipesValidees.add(numeroEquipe);
+  statut.textContent = "CORRECT";
+  statut.className = "pastille-resultat ok";
+  retour.textContent = "Année correcte. Phrase finale dévoilée automatiquement.";
+  retour.classList.add("ok");
+  carte.classList.add("correcte");
+  if (!etat.phrasesVisibles.has(numeroEquipe)) {
+    etat.phrasesVisibles.add(numeroEquipe);
+    const zone = element(`phrase-${numeroEquipe}`);
+    const bouton = document.querySelector(`.bouton-voir[data-equipe="${numeroEquipe}"]`);
+    zone.textContent = EQUIPES[numeroEquipe].phrase ?? "Phrase finale à connecter aux données du jeu.";
+    zone.classList.remove("phrase-masquee");
+    bouton.textContent = "✓ Dévoilée";
+    bouton.disabled = true;
+    bouton.setAttribute("aria-pressed", "true");
+  }
+  journaliser(`Année correcte validée pour l'équipe ${numeroEquipe}. Phrase finale dévoilée.`);
+  actualiserNombreEquipesValidees();
+}
+
+/**
+ * Met à jour le nombre d'équipes ayant fourni une année correcte.
+ * @returns {void}
+ */
+function actualiserNombreEquipesValidees() {
+  element("equipes-validees").textContent = `${String(etat.equipesValidees.size).padStart(2, "0")} / 04`;
+}
+
+/**
+ * Synchronise la case « Toutes » avec les quatre destinataires.
+ * @returns {void}
+ */
+function synchroniserToutesEquipes() {
+  const cases = [...document.querySelectorAll('input[name="destinataire"]')];
+  const toutes = element("toutes-equipes");
+  toutes.checked = cases.every((caseEquipe) => caseEquipe.checked);
+}
+
+/**
+ * Diffuse le message dans le journal pour les équipes sélectionnées.
+ * @returns {void}
+ */
+function envoyerMessage() {
+  const message = element("message").value.trim();
+  const destinataires = [...document.querySelectorAll('input[name="destinataire"]:checked')]
+    .map((caseEquipe) => Number(caseEquipe.value));
+
+  if (destinataires.length === 0) {
+    journaliser("Envoi impossible : aucune équipe destinataire sélectionnée.");
+    return;
+  }
+  if (!message) {
+    journaliser("Envoi impossible : le message est vide.");
+    return;
+  }
+
+  const libelle = destinataires.length === 4
+    ? "toutes les équipes"
+    : destinataires.map((numero) => `équipe ${numero}`).join(", ");
+  journaliser(`Message envoyé à ${libelle} : ${message}`);
+  element("message").value = "";
+  actualiserCompteurMessage();
+}
+
+/**
+ * Actualise le compteur de caractères du champ de communication.
+ * @returns {void}
+ */
+function actualiserCompteurMessage() {
+  element("compteur-message").textContent = `${element("message").value.length} / 500`;
+}
+
+/**
+ * Initialise la scène Three.js de particules en arrière-plan.
+ * @returns {void}
+ */
+function initialiserFond3D() {
+  const canvas = element("fond-3d");
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 42;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const nombreParticules = 380;
+  const positions = new Float32Array(nombreParticules * 3);
+  for (let index = 0; index < nombreParticules; index += 1) {
+    positions[index * 3] = (Math.random() - 0.5) * 100;
+    positions[index * 3 + 1] = (Math.random() - 0.5) * 65;
+    positions[index * 3 + 2] = (Math.random() - 0.5) * 45;
+  }
+
+  const geometrie = new THREE.BufferGeometry();
+  geometrie.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  const materiau = new THREE.PointsMaterial({
+    color: 0x54dfff,
+    size: 0.11,
+    transparent: true,
+    opacity: 0.65,
+    sizeAttenuation: true
+  });
+  const particules = new THREE.Points(geometrie, materiau);
+  scene.add(particules);
+
+  const anneau = new THREE.Mesh(
+    new THREE.TorusGeometry(17, 0.018, 4, 180),
+    new THREE.MeshBasicMaterial({ color: 0x388bff, transparent: true, opacity: 0.13 })
+  );
+  anneau.position.set(25, 7, -15);
+  scene.add(anneau);
+
+  /**
+   * Redimensionne le rendu Three.js lorsque la fenêtre change de taille.
+   * @returns {void}
+   */
+  function redimensionner() {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  }
+
+  /**
+   * Anime doucement les particules et l'anneau décoratif.
+   * @returns {void}
+   */
+  function animer() {
+    requestAnimationFrame(animer);
+    particules.rotation.y += 0.00018;
+    particules.rotation.x += 0.00007;
+    anneau.rotation.z += 0.0007;
+    renderer.render(scene, camera);
+  }
+
+  window.addEventListener("resize", redimensionner);
+  animer();
+}
+
+/**
+ * Branche les événements de l'interface de supervision.
+ * @returns {void}
+ */
+function initialiserInterface() {
+  element("demarrer").addEventListener("click", demarrerPartie);
+  element("pause-reprise").addEventListener("click", basculerPauseReprise);
+  element("terminer").addEventListener("click", terminerPartie);
+  element("reset-chrono").addEventListener("click", reinitialiserChronometre);
+  element("reinitialiser").addEventListener("click", ouvrirConfirmationReinitialisation);
+  element("annuler-reset").addEventListener("click", fermerConfirmationReinitialisation);
+  element("confirmer-reset").addEventListener("click", confirmerReinitialisation);
+
+  element("reset-reponses").addEventListener("change", (evenement) => {
+    if (evenement.target.checked) {
+      element("reset-suivi").checked = true;
+    }
+    actualiserSelectionReinitialisation();
+  });
+  element("reset-suivi").addEventListener("change", (evenement) => {
+    if (!evenement.target.checked) element("reset-reponses").checked = false;
+    actualiserSelectionReinitialisation();
+  });
+  element("reset-journal").addEventListener("change", actualiserSelectionReinitialisation);
+  element("reset-tout").addEventListener("change", (evenement) => {
+    ["reset-journal", "reset-suivi", "reset-reponses"].forEach((id) => {
+      element(id).checked = evenement.target.checked;
+    });
+  });
+  element("confirmation-reset").addEventListener("click", (evenement) => {
+    if (evenement.target === element("confirmation-reset")) fermerConfirmationReinitialisation();
+  });
+  document.addEventListener("keydown", (evenement) => {
+    if (evenement.key === "Escape" && !element("confirmation-reset").hidden) {
+      fermerConfirmationReinitialisation();
+    }
+  });
+  element("envoyer-message").addEventListener("click", envoyerMessage);
+  element("message").addEventListener("input", actualiserCompteurMessage);
+
+  document.querySelectorAll(".bouton-valider").forEach((bouton) => {
+    bouton.addEventListener("click", () => validerAnnee(Number(bouton.dataset.equipe)));
+  });
+  document.querySelectorAll(".bouton-voir").forEach((bouton) => {
+    bouton.addEventListener("click", () => basculerPhrase(Number(bouton.dataset.equipe)));
+  });
+  document.querySelectorAll('input[name="destinataire"]').forEach((caseEquipe) => {
+    caseEquipe.addEventListener("change", synchroniserToutesEquipes);
+  });
+  element("toutes-equipes").addEventListener("change", (evenement) => {
+    document.querySelectorAll('input[name="destinataire"]').forEach((caseEquipe) => {
+      caseEquipe.checked = evenement.target.checked;
+    });
+  });
+
+  actualiserTemps();
+  actualiserCommandes();
+  window.setInterval(() => {
+    element("heure-actuelle").textContent = new Date().toLocaleTimeString("fr-FR");
+  }, 1000);
+  journaliser("Interface de supervision prête. En attente du départ.");
+}
+
+initialiserInterface();
+initialiserFond3D();
+
+  </script>
+</body>
+</html>

@@ -1,13 +1,15 @@
-
 -- ============================================================
 -- JEUX ASSEMBLÉES 2026
 -- Structure complète de la base de données
--- Gestion des comptes, des clés d'accès et du suivi de partie
 -- Compatible MariaDB 11.8
--- Sans ENUM, CHECK ni unicité métier
+--
+-- 9 tables de référence
+-- 8 tables métier
+-- Total : 17 tables
 -- ============================================================
 
 SET NAMES utf8mb4;
+
 
 -- ============================================================
 -- 1. TABLES DE RÉFÉRENCE
@@ -21,6 +23,7 @@ CREATE TABLE IF NOT EXISTS etats_partie (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
 CREATE TABLE IF NOT EXISTS etats_porte (
     id TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
     code VARCHAR(30) NOT NULL,
@@ -28,12 +31,14 @@ CREATE TABLE IF NOT EXISTS etats_porte (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS etats_resolution_annee (
+
+CREATE TABLE IF NOT EXISTS etats_resolution (
     id TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
     code VARCHAR(30) NOT NULL,
     libelle VARCHAR(100) NOT NULL,
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 CREATE TABLE IF NOT EXISTS types_destinataires (
     id TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -42,12 +47,14 @@ CREATE TABLE IF NOT EXISTS types_destinataires (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
 CREATE TABLE IF NOT EXISTS types_evenements (
     id TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
     code VARCHAR(60) NOT NULL,
     libelle VARCHAR(150) NOT NULL,
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 
 CREATE TABLE IF NOT EXISTS niveaux_journal (
     id TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -56,6 +63,7 @@ CREATE TABLE IF NOT EXISTS niveaux_journal (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
 CREATE TABLE IF NOT EXISTS roles_utilisateur (
     id TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
     code VARCHAR(30) NOT NULL,
@@ -63,9 +71,18 @@ CREATE TABLE IF NOT EXISTS roles_utilisateur (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+
 CREATE TABLE IF NOT EXISTS types_cibles (
     id TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
     code VARCHAR(30) NOT NULL,
+    libelle VARCHAR(100) NOT NULL,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE IF NOT EXISTS pages_acces (
+    id TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    code VARCHAR(50) NOT NULL,
     libelle VARCHAR(100) NOT NULL,
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -81,20 +98,24 @@ INSERT INTO etats_partie (id, code, libelle) VALUES
 (3, 'en_pause', 'En pause'),
 (4, 'terminee', 'Terminée');
 
+
 INSERT INTO etats_porte (id, code, libelle) VALUES
 (1, 'fermee', 'Fermée'),
 (2, 'ouverte', 'Ouverte'),
 (3, 'explosee', 'Explosée'),
 (4, 'reinitialisee', 'Réinitialisée');
 
-INSERT INTO etats_resolution_annee (id, code, libelle) VALUES
+
+INSERT INTO etats_resolution (id, code, libelle) VALUES
 (1, 'non_resolue', 'Non résolue'),
 (2, 'resolue', 'Résolue');
+
 
 INSERT INTO types_destinataires (id, code, libelle) VALUES
 (1, 'tous', 'Tous'),
 (2, 'equipe', 'Équipe'),
 (3, 'groupe', 'Groupe');
+
 
 INSERT INTO types_evenements (id, code, libelle) VALUES
 (1, 'partie_creee', 'Partie créée'),
@@ -122,14 +143,12 @@ INSERT INTO types_evenements (id, code, libelle) VALUES
 (23, 'operation_interrompue', 'Opération interrompue'),
 (24, 'test', 'Test');
 
+
 INSERT INTO niveaux_journal (id, code, libelle) VALUES
 (1, 'information', 'Information'),
 (2, 'avertissement', 'Avertissement'),
 (3, 'erreur', 'Erreur');
 
--- Rôles applicatifs.
--- ROLE_PLAYER est indépendant de ROLE_USER.
--- Aucune hiérarchie de rôles n'est définie ici.
 
 INSERT INTO roles_utilisateur (id, code, libelle) VALUES
 (1, 'ROLE_USER', 'Utilisateur authentifié'),
@@ -138,10 +157,18 @@ INSERT INTO roles_utilisateur (id, code, libelle) VALUES
 (4, 'ROLE_ADMIN', 'Administrateur'),
 (5, 'ROLE_SUPER_ADMIN', 'Webmaster');
 
+
 INSERT INTO types_cibles (id, code, libelle) VALUES
 (1, 'equipe', 'Équipe'),
 (2, 'groupe', 'Groupe'),
-(3, 'autre', 'Autre');
+(3, 'tableau_de_bord', 'Tableau de bord'),
+(4, 'autre', 'Autre');
+
+
+INSERT INTO pages_acces (id, code, libelle) VALUES
+(1, 'tableau_de_bord', 'Tableau de bord'),
+(2, 'supervision', 'Panneau de supervision'),
+(3, 'porte', 'Porte des étoiles');
 
 
 -- ============================================================
@@ -280,7 +307,7 @@ CREATE TABLE IF NOT EXISTS partie_equipes (
 
     CONSTRAINT fk_partie_equipes_etats_resolution
         FOREIGN KEY (etat_resolution_annee_id)
-        REFERENCES etats_resolution_annee (id)
+        REFERENCES etats_resolution (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -400,8 +427,6 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
 
     derniere_connexion DATETIME NULL,
 
-    actif BOOLEAN NOT NULL DEFAULT TRUE,
-
     PRIMARY KEY (id),
 
     KEY idx_utilisateurs_partie (partie_id),
@@ -430,17 +455,13 @@ CREATE TABLE IF NOT EXISTS cles_acces (
     groupe_id CHAR(36) NULL,
 
     type_cible_id TINYINT UNSIGNED NOT NULL,
-    utilite VARCHAR(50) NOT NULL,
+    pages_acces_id TINYINT UNSIGNED NOT NULL,
 
     cle_acces VARCHAR(128) NOT NULL,
-
-    actif BOOLEAN NOT NULL DEFAULT TRUE,
 
     date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     date_modification DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
-
-    derniere_utilisation DATETIME NULL,
 
     PRIMARY KEY (id),
 
@@ -448,7 +469,7 @@ CREATE TABLE IF NOT EXISTS cles_acces (
     KEY idx_cles_acces_equipe (partie_id, equipe_id),
     KEY idx_cles_acces_groupe (equipe_id, groupe_id),
     KEY idx_cles_acces_type_cible (type_cible_id),
-    KEY idx_cles_acces_utilite (utilite),
+    KEY idx_cles_acces_page (pages_acces_id),
 
     CONSTRAINT fk_cles_acces_parties
         FOREIGN KEY (partie_id)
@@ -465,5 +486,9 @@ CREATE TABLE IF NOT EXISTS cles_acces (
 
     CONSTRAINT fk_cles_acces_types_cibles
         FOREIGN KEY (type_cible_id)
-        REFERENCES types_cibles (id)
+        REFERENCES types_cibles (id),
+
+    CONSTRAINT fk_cles_acces_pages
+        FOREIGN KEY (pages_acces_id)
+        REFERENCES pages_acces (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
