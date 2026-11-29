@@ -7,6 +7,9 @@
 /config/secrets/prod/prod.decrypt.private.php
 /var/
 /vendor/
+
+/.phpunit.cache/
+/coverage/
 ###< symfony/framework-bundle ###
 
 ###> phpunit/phpunit ###
