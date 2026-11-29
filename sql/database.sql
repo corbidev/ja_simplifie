@@ -1,14 +1,5 @@
-
-
--- ============================================================
--- JEUX ASSEMBLÉES 2026
--- Structure complète de la base de données
--- Référence de conception validée
--- ============================================================
-
-USE dbs16391701;
-
 SET NAMES utf8mb4;
+
 
 -- ============================================================
 -- 1. TABLE : parties
@@ -38,6 +29,7 @@ CREATE TABLE IF NOT EXISTS parties (
     temps_pause_cumule_secondes INT UNSIGNED NOT NULL DEFAULT 0,
 
     PRIMARY KEY (id)
+
 ) ENGINE=InnoDB
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
@@ -79,6 +71,7 @@ CREATE TABLE IF NOT EXISTS equipes (
         FOREIGN KEY (partie_id)
         REFERENCES parties (id)
         ON DELETE CASCADE
+
 ) ENGINE=InnoDB
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
@@ -117,6 +110,7 @@ CREATE TABLE IF NOT EXISTS groupes (
         FOREIGN KEY (equipe_id)
         REFERENCES equipes (id)
         ON DELETE CASCADE
+
 ) ENGINE=InnoDB
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
@@ -161,6 +155,7 @@ CREATE TABLE IF NOT EXISTS partie_equipes (
         FOREIGN KEY (partie_id, equipe_id)
         REFERENCES equipes (partie_id, id)
         ON DELETE CASCADE
+
 ) ENGINE=InnoDB
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
@@ -208,6 +203,7 @@ CREATE TABLE IF NOT EXISTS notifications (
         FOREIGN KEY (equipe_id, groupe_id)
         REFERENCES groupes (equipe_id, id)
         ON DELETE CASCADE
+
 ) ENGINE=InnoDB
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
@@ -296,6 +292,134 @@ CREATE TABLE IF NOT EXISTS journal (
         FOREIGN KEY (equipe_id, groupe_id)
         REFERENCES groupes (equipe_id, id)
         ON DELETE CASCADE
+
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
+
+
+-- ============================================================
+-- 7. TABLE : cles_acces
+-- Clés d'accès aux équipes, groupes et tableau de bord
+--
+-- Chaque partie possède :
+-- - 4 clés d'équipe ;
+-- - 16 clés de groupe ;
+-- - 1 clé de tableau de bord.
+--
+-- Soit 21 clés d'accès par partie.
+--
+-- Les clés sont conservées en clair conformément au choix
+-- de conception validé.
+--
+-- Les contrôles de cohérence métier sont effectués en PHP.
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS cles_acces (
+    id CHAR(36) NOT NULL,
+
+    partie_id CHAR(36) NOT NULL,
+    equipe_id CHAR(36) NULL,
+    groupe_id CHAR(36) NULL,
+
+    type_cible ENUM(
+        'equipe',
+        'groupe',
+        'autre'
+    ) NOT NULL,
+
+    -- Utilité fonctionnelle de la clé.
+    -- Valeurs définies et contrôlées par des constantes PHP.
+    --
+    -- Valeurs prévues :
+    -- acces_jeu
+    -- tableau_de_bord
+    utilite VARCHAR(50) NOT NULL,
+
+    -- Clé conservée en clair.
+    cle_acces VARCHAR(128) NOT NULL,
+
+    actif BOOLEAN NOT NULL DEFAULT TRUE,
+
+    date_creation DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    date_modification DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+    derniere_utilisation DATETIME NULL,
+
+    -- Identifiant de cible calculé.
+    --
+    -- Pour une équipe : equipe_id.
+    -- Pour un groupe : groupe_id.
+    -- Pour le tableau de bord : NULL.
+    --
+    -- RTRIM() permet de neutraliser les espaces de remplissage
+    -- des colonnes CHAR(36) dans l'expression générée.
+    cible_unique_id VARCHAR(36)
+        GENERATED ALWAYS AS (
+            CASE
+                WHEN type_cible = 'equipe'
+                    THEN RTRIM(equipe_id)
+                WHEN type_cible = 'groupe'
+                    THEN RTRIM(groupe_id)
+                ELSE NULL
+            END
+        ) STORED,
+
+    PRIMARY KEY (id),
+
+    -- Une valeur de clé ne peut être attribuée qu'une fois.
+    UNIQUE KEY uk_cles_acces_valeur (
+        cle_acces
+    ),
+
+    -- Une seule clé par cible d'équipe ou de groupe.
+    -- Les valeurs NULL du tableau de bord ne sont pas uniques :
+    -- leur unicité est contrôlée par l'application PHP.
+    UNIQUE KEY uk_cles_acces_cible (
+        partie_id,
+        type_cible,
+        cible_unique_id
+    ),
+
+    KEY idx_cles_acces_partie (
+        partie_id
+    ),
+
+    KEY idx_cles_acces_equipe (
+        equipe_id
+    ),
+
+    KEY idx_cles_acces_groupe (
+        groupe_id
+    ),
+
+    KEY idx_cles_acces_utilite (
+        partie_id,
+        utilite
+    ),
+
+    -- Garantit l'existence de la partie.
+    -- Cette relation fonctionne également pour une clé
+    -- de tableau de bord sans équipe ni groupe.
+    CONSTRAINT fk_cles_acces_parties
+        FOREIGN KEY (partie_id)
+        REFERENCES parties (id)
+        ON DELETE CASCADE,
+
+    -- Garantit que l'équipe appartient à la partie indiquée.
+    -- La relation est ignorée lorsque equipe_id est NULL.
+    CONSTRAINT fk_cles_acces_partie_equipe
+        FOREIGN KEY (partie_id, equipe_id)
+        REFERENCES equipes (partie_id, id)
+        ON DELETE CASCADE,
+
+    -- Garantit que le groupe appartient à l'équipe indiquée.
+    -- La relation est ignorée lorsque groupe_id est NULL.
+    CONSTRAINT fk_cles_acces_groupe
+        FOREIGN KEY (equipe_id, groupe_id)
+        REFERENCES groupes (equipe_id, id)
+        ON DELETE CASCADE
+
 ) ENGINE=InnoDB
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;

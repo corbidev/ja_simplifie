@@ -1,4 +1,0 @@
-.env
-/vendor/
-/.phpunit.cache/
-/coverage/
