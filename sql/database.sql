@@ -3,9 +3,9 @@
 -- Structure complète de la base de données
 -- Compatible MariaDB 11.8
 --
--- 9 tables de référence
+-- 8 tables de référence
 -- 8 tables métier
--- Total : 17 tables
+-- Total : 16 tables
 -- ============================================================
 
 SET NAMES utf8mb4;
@@ -65,14 +65,6 @@ CREATE TABLE IF NOT EXISTS niveaux_journal (
 
 
 CREATE TABLE IF NOT EXISTS roles_utilisateur (
-    id TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    code VARCHAR(30) NOT NULL,
-    libelle VARCHAR(100) NOT NULL,
-    PRIMARY KEY (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
-CREATE TABLE IF NOT EXISTS types_cibles (
     id TINYINT UNSIGNED NOT NULL AUTO_INCREMENT,
     code VARCHAR(30) NOT NULL,
     libelle VARCHAR(100) NOT NULL,
@@ -158,17 +150,8 @@ INSERT INTO roles_utilisateur (id, code, libelle) VALUES
 (5, 'ROLE_SUPER_ADMIN', 'Webmaster');
 
 
-INSERT INTO types_cibles (id, code, libelle) VALUES
-(1, 'equipe', 'Équipe'),
-(2, 'groupe', 'Groupe'),
-(3, 'tableau_de_bord', 'Tableau de bord'),
-(4, 'autre', 'Autre');
-
-
 INSERT INTO pages_acces (id, code, libelle) VALUES
-(1, 'tableau_de_bord', 'Tableau de bord'),
-(2, 'supervision', 'Panneau de supervision'),
-(3, 'porte', 'Porte des étoiles');
+(1, 'porte', 'Porte des étoiles');
 
 
 -- ============================================================
@@ -454,7 +437,6 @@ CREATE TABLE IF NOT EXISTS cles_acces (
     equipe_id CHAR(36) NULL,
     groupe_id CHAR(36) NULL,
 
-    type_cible_id TINYINT UNSIGNED NOT NULL,
     pages_acces_id TINYINT UNSIGNED NOT NULL,
 
     cle_acces VARCHAR(128) NOT NULL,
@@ -468,7 +450,6 @@ CREATE TABLE IF NOT EXISTS cles_acces (
     KEY idx_cles_acces_partie (partie_id),
     KEY idx_cles_acces_equipe (partie_id, equipe_id),
     KEY idx_cles_acces_groupe (equipe_id, groupe_id),
-    KEY idx_cles_acces_type_cible (type_cible_id),
     KEY idx_cles_acces_page (pages_acces_id),
 
     CONSTRAINT fk_cles_acces_parties
@@ -483,10 +464,6 @@ CREATE TABLE IF NOT EXISTS cles_acces (
     CONSTRAINT fk_cles_acces_groupes
         FOREIGN KEY (equipe_id, groupe_id)
         REFERENCES groupes (equipe_id, id),
-
-    CONSTRAINT fk_cles_acces_types_cibles
-        FOREIGN KEY (type_cible_id)
-        REFERENCES types_cibles (id),
 
     CONSTRAINT fk_cles_acces_pages
         FOREIGN KEY (pages_acces_id)
